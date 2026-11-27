@@ -101,6 +101,8 @@ internal fun TilasNavHost(
                     documentId = route.documentId,
                     startPage = route.startPage,
                     onBack = { navController.popBackStack() },
+                    onAddPages = scanFlow::addPages,
+                    onRescanPage = scanFlow::rescanPage,
                 )
             }
             composable<CardResultRoute> { entry ->

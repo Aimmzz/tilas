@@ -10,9 +10,15 @@ import com.aimcode.tilas.core.database.dao.DocumentDao
 import com.aimcode.tilas.core.database.dao.PageDao
 import com.aimcode.tilas.core.domain.repository.PageRepository
 import com.aimcode.tilas.core.model.Page
+import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.core.model.PageFilter
 import com.aimcode.tilas.core.storage.FileStore
+import com.aimcode.tilas.core.storage.ID1_ASPECT_RATIO
 import com.aimcode.tilas.core.storage.ImageCodec
+import com.aimcode.tilas.core.storage.ImageFilters
+import com.aimcode.tilas.core.storage.ImageTransforms
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.Path.Companion.toPath
 import kotlinx.coroutines.flow.Flow
@@ -30,6 +36,9 @@ internal class RoomPageRepository(
     private val clock: Clock,
     private val dispatchers: DispatcherProvider,
 ) : PageRepository {
+
+    /** Satu halaman diproses dalam satu waktu: halaman 2480 px butuh ±35 MB per salinan piksel. */
+    private val renderLock = Mutex()
 
     override fun observePages(documentId: String): Flow<List<Page>> =
         pageDao.observeByDocument(documentId).map { rows -> rows.map { it.toModel(fileStore) } }.flowOn(dispatchers.io)
@@ -115,6 +124,58 @@ internal class RoomPageRepository(
 
     private fun deleteFiles(page: Page) {
         listOf(page.originalPath, page.processedPath, page.thumbPath).forEach { fileStore.delete(it.toPath()) }
+    }
+
+    override suspend fun applyEdits(page: Page): Result<Page, AppError> = dispatchers.ioResult {
+        val document = documentDao.getById(page.documentId)
+        if (document == null || pageDao.getById(page.id) == null) return@ioResult Result.Failure(AppError.FileMissing)
+        if (!fileStore.exists(page.originalPath.toPath())) return@ioResult Result.Failure(AppError.FileMissing)
+        val lockAspect = ID1_ASPECT_RATIO.takeIf { document.type == DocumentType.CARD.name }
+        render(page, lockAspect)
+        pageDao.update(page.toEntity(fileStore))
+        touch(page.documentId)
+        Result.Success(page)
+    }
+
+    override suspend fun replacePage(documentId: String, pageId: String, sourceUri: String): Result<Page, AppError> =
+        dispatchers.ioResult {
+            val space = fileStore.ensureFreeSpace()
+            if (space is Result.Failure) return@ioResult space
+            val old = pageDao.getById(pageId)?.toModel(fileStore) ?: return@ioResult Result.Failure(AppError.FileMissing)
+            val replacement = importPage(documentId, sourceUri) ?: return@ioResult Result.Failure(AppError.FileMissing)
+            if (!pageDao.replace(pageId, replacement.toEntity(fileStore))) {
+                deleteFiles(replacement)
+                return@ioResult Result.Failure(AppError.FileMissing)
+            }
+            deleteFiles(old)
+            touch(documentId)
+            Result.Success(replacement.copy(index = old.index))
+        }
+
+    /**
+     * Asli → crop/perspektif → putar → filter → `_proc.jpg`, lalu thumbnail dari `_proc`.
+     * Ditulis ke file sementara lalu dipindah, jadi gambar lama tetap utuh kalau proses gagal di tengah.
+     */
+    private suspend fun render(page: Page, lockAspect: Float?) = withContext(dispatchers.default) {
+        renderLock.withLock {
+            val processed = page.processedPath.toPath()
+            val thumb = page.thumbPath.toPath()
+            val processedTemp = fileStore.tempPathFor(processed)
+            val thumbTemp = fileStore.tempPathFor(thumb)
+            try {
+                var image = imageCodec.decode(page.originalPath.toPath(), ImageCodec.PROCESS_LONG_SIDE)
+                page.crop?.let { image = ImageTransforms.warpPerspective(image, it, ImageCodec.PROCESS_LONG_SIDE, lockAspect) }
+                image = ImageTransforms.rotate(image, page.rotation)
+                ImageFilters.apply(image, page.filter)
+                imageCodec.encodeJpeg(image, processedTemp, ImageCodec.PROCESS_QUALITY)
+                imageCodec.writeScaledJpeg(processedTemp, thumbTemp, ImageCodec.THUMB_LONG_SIDE, ImageCodec.THUMB_QUALITY)
+                fileStore.replaceWith(processedTemp, processed)
+                fileStore.replaceWith(thumbTemp, thumb)
+            } finally {
+                fileStore.delete(processedTemp)
+                fileStore.delete(thumbTemp)
+            }
+        }
     }
 
     override suspend fun updatePage(page: Page): Result<Unit, AppError> = dispatchers.io {

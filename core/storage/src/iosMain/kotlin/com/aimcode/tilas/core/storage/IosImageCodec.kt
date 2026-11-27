@@ -10,5 +10,9 @@ internal class IosImageCodec : ImageCodec {
 
     override fun writeScaledJpeg(source: Path, target: Path, maxLongSide: Int, quality: Int): ImageSize = unsupported()
 
+    override fun decode(path: Path, maxLongSide: Int): RgbaImage = unsupported()
+
+    override fun encodeJpeg(image: RgbaImage, target: Path, quality: Int): Unit = unsupported()
+
     private fun unsupported(): Nothing = throw UnsupportedOperationException("ImageCodec is not implemented on iOS yet")
 }

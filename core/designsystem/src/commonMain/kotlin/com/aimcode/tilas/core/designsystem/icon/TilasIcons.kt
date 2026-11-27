@@ -74,6 +74,19 @@ public object TilasIcons {
         lineIcon("Sort", 2.2f, "M7 4v16M3.5 16.5L7 20l3.5-3.5", "M13 6h8M13 11h6M13 16h4")
     }
 
+    public val Crop: ImageVector by lazy {
+        lineIcon("Crop", 2.2f, "M6 2v16h16M2 6h16v16")
+    }
+    public val Rotate: ImageVector by lazy {
+        lineIcon("Rotate", 2.2f, "M20 11a8 8 0 1 0-2.3 5.7", "M20 4v7h-7")
+    }
+    public val Filter: ImageVector by lazy {
+        lineIcon("Filter", 2.2f, circle(9f, 9f, 6f), circle(15f, 15f, 6f))
+    }
+    public val Rescan: ImageVector by lazy {
+        lineIcon("Rescan", 2.2f, "M4 8h3l2-3h6l2 3h3v11H4z", circle(12f, 13f, 3.5f))
+    }
+
     private fun circle(cx: Float, cy: Float, r: Float): String =
         "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"
 

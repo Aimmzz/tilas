@@ -164,4 +164,31 @@
     <string name="card_result_title">Hasil kartu</string>
     <string name="card_side_front">Sisi depan</string>
     <string name="card_side_back">Sisi belakang</string>
+
+    <!-- Editor -->
+    <string name="editor_title_hint">Ketuk judul untuk ganti nama</string>
+    <string name="editor_tool_crop">Potong</string>
+    <string name="editor_tool_rotate">Putar</string>
+    <string name="editor_tool_filter">Filter</string>
+    <string name="editor_tool_rescan">Ulangi</string>
+    <string name="editor_tool_delete">Hapus</string>
+    <string name="editor_filter_original">Asli</string>
+    <string name="editor_filter_grayscale">Abu-abu</string>
+    <string name="editor_filter_black_white">Hitam putih</string>
+    <string name="editor_filter_sharp">Tajam</string>
+    <string name="editor_filter_apply_all">Terapkan ke semua halaman</string>
+    <string name="editor_pages_label">Halaman</string>
+    <string name="editor_pages_hint">tahan &amp; geser untuk urutkan</string>
+    <string name="editor_add_page">Tambah halaman</string>
+    <string name="editor_page_number">Halaman %1$d</string>
+    <string name="editor_crop_hint">Geser keempat sudut ke tepi kertas</string>
+    <string name="editor_crop_reset">Atur ulang</string>
+    <string name="editor_crop_apply">Terapkan</string>
+    <string name="editor_crop_handle">Sudut potong %1$d</string>
+    <string name="editor_delete_title">Hapus halaman ini?</string>
+    <string name="editor_delete_message">Halaman %1$d akan dihapus permanen.</string>
+    <string name="editor_delete_last_message">Ini halaman terakhir, jadi dokumennya juga ikut dihapus.</string>
+    <string name="editor_processing">Memproses halaman…</string>
+    <string name="editor_processing_progress">Memproses %1$d dari %2$d…</string>
+    <string name="editor_error">Halaman tidak bisa diproses. Coba lagi.</string>
 </resources>

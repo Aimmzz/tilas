@@ -167,6 +167,9 @@ private class RecordingPageRepository : PageRepository {
     }
 
     override suspend fun updatePage(page: Page): Result<Unit, AppError> = error("not used")
+    override suspend fun applyEdits(page: Page): Result<Page, AppError> = error("not used")
+    override suspend fun replacePage(documentId: String, pageId: String, sourceUri: String): Result<Page, AppError> =
+        error("not used")
     override suspend fun reorderPages(documentId: String, orderedIds: List<String>): Result<Unit, AppError> = error("not used")
     override suspend fun deletePage(documentId: String, pageId: String): Result<Unit, AppError> = error("not used")
 }

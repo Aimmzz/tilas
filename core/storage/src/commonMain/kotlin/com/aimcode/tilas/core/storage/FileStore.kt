@@ -64,6 +64,14 @@ public class FileStore(
         fileSystem.delete(path, mustExist = false)
     }
 
+    /** File sementara di samping [target], untuk ditulis lalu dipindah dengan [replaceWith]. */
+    public fun tempPathFor(target: Path): Path = target.parent?.let { it / "${target.name}.tmp" } ?: "${target.name}.tmp".toPath()
+
+    /** Pindahkan [temp] menimpa [target] secara atomik, jadi pembaca tidak pernah melihat file setengah jadi. */
+    public fun replaceWith(temp: Path, target: Path) {
+        fileSystem.atomicMove(temp, target)
+    }
+
     /** Hapus folder `documents/{id}` beserta isinya. Idempoten. */
     public fun deleteDocument(documentId: String) {
         fileSystem.deleteRecursively(documentDir(documentId), mustExist = false)

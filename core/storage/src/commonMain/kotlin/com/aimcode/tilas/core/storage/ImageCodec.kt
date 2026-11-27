@@ -8,8 +8,6 @@ public data class ImageSize(val width: Int, val height: Int)
 /**
  * Baca/tulis file gambar (SPEC §7.4). Semua fungsi blocking dan boleh melempar exception:
  * panggil dari `DispatcherProvider.default` dan bungkus hasilnya.
- *
- * M4 baru memakai salin, ukur, dan tulis versi kecil. Decode ke piksel untuk filter menyusul di M5.
  */
 public interface ImageCodec {
     /** Salin byte dari URI platform (`content://`, `file://`) ke [target] apa adanya. */
@@ -23,6 +21,12 @@ public interface ImageCodec {
      * lalu tulis JPEG ke [target]. Mengembalikan ukuran hasil.
      */
     public fun writeScaledJpeg(source: Path, target: Path, maxLongSide: Int, quality: Int): ImageSize
+
+    /** Decode [path] ke piksel, putar sesuai EXIF, perkecil sampai sisi panjang ≤ [maxLongSide]. */
+    public fun decode(path: Path, maxLongSide: Int): RgbaImage
+
+    /** Tulis [image] sebagai JPEG. */
+    public fun encodeJpeg(image: RgbaImage, target: Path, quality: Int)
 
     public companion object {
         /** Sisi panjang maksimal gambar proses (`_proc.jpg`). */

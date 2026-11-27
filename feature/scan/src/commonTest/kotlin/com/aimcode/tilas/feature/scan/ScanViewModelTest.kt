@@ -7,6 +7,8 @@ import com.aimcode.tilas.core.common.Result
 import com.aimcode.tilas.core.domain.repository.DocumentRepository
 import com.aimcode.tilas.core.domain.repository.PageRepository
 import com.aimcode.tilas.core.domain.usecase.document.GenerateDefaultTitleUseCase
+import com.aimcode.tilas.core.domain.usecase.page.AddPagesUseCase
+import com.aimcode.tilas.core.domain.usecase.page.ReplacePageUseCase
 import com.aimcode.tilas.core.domain.usecase.scan.CreateDocumentFromScanUseCase
 import com.aimcode.tilas.core.i18n.LocaleController
 import com.aimcode.tilas.core.model.AppLanguage
@@ -14,6 +16,7 @@ import com.aimcode.tilas.core.model.CardType
 import com.aimcode.tilas.core.model.Document
 import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.core.model.Page
+import com.aimcode.tilas.core.model.PageFilter
 import com.aimcode.tilas.core.model.SortOrder
 import com.aimcode.tilas.core.scanner.ScanConfig
 import com.aimcode.tilas.core.scanner.ScanResult
@@ -63,6 +66,8 @@ class ScanViewModelTest {
                 timeZone = { TimeZone.of("Asia/Jakarta") },
             ),
         ),
+        addPages = AddPagesUseCase(pages),
+        replacePage = ReplacePageUseCase(pages),
         localeController = FakeLocale,
     )
 
@@ -160,6 +165,44 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun addPagesOpensScannerDirectlyAndAppendsToDocument() = runTest {
+        val vm = viewModel()
+        vm.onAction(ScanAction.SelectMode(DocumentType.CARD))
+        vm.effects.test {
+            vm.onAction(ScanAction.AddPages("d7"))
+            assertEquals(ScanEffect.LaunchScanner(ScanConfig(pageLimit = 0, allowGalleryImport = true)), awaitItem())
+            vm.onAction(ScanAction.ScannerFinished(ScanResult.Success(listOf(ScannedPage("content://a"), ScannedPage("content://b")))))
+            expectNoEvents()
+        }
+        assertFalse(vm.state.value.sheetVisible)
+        assertEquals(listOf("content://a", "content://b"), pages.imported["d7"])
+        assertTrue(documents.created.isEmpty())
+    }
+
+    @Test
+    fun rescanReplacesOnePage() = runTest {
+        val vm = viewModel()
+        vm.effects.test {
+            vm.onAction(ScanAction.RescanPage("d7", "p3"))
+            assertEquals(ScanEffect.LaunchScanner(ScanConfig(pageLimit = 1, allowGalleryImport = true)), awaitItem())
+            vm.onAction(ScanAction.PickFromGallery)
+            assertEquals(ScanEffect.LaunchPicker(maxItems = 1), awaitItem())
+        }
+        vm.onAction(ScanAction.GalleryPicked(listOf("content://new", "content://extra")))
+        assertEquals(listOf(Triple("d7", "p3", "content://new")), pages.replaced)
+    }
+
+    @Test
+    fun openingSheetAfterAddPagesCreatesNewDocumentAgain() = runTest {
+        val vm = viewModel()
+        vm.onAction(ScanAction.AddPages("d7"))
+        vm.onAction(ScanAction.Open(folderId = null))
+        vm.onAction(ScanAction.ScannerFinished(ScanResult.Success(listOf(ScannedPage("content://1")))))
+        assertEquals(1, documents.created.size)
+        assertNull(pages.imported["d7"])
+    }
+
+    @Test
     fun modeAndFolderSurviveProcessDeath() = runTest {
         val saved = SavedStateHandle()
         viewModel(saved).apply {
@@ -216,6 +259,7 @@ private class FakeDocuments(private val now: Instant) : DocumentRepository {
 
 private class FakePages : PageRepository {
     val imported = mutableMapOf<String, List<String>>()
+    val replaced = mutableListOf<Triple<String, String, String>>()
     var failure: AppError? = null
 
     override fun observePages(documentId: String): Flow<List<Page>> = emptyFlow()
@@ -228,6 +272,12 @@ private class FakePages : PageRepository {
     }
 
     override suspend fun updatePage(page: Page): Result<Unit, AppError> = error("not used")
+    override suspend fun applyEdits(page: Page): Result<Page, AppError> = error("not used")
+    override suspend fun replacePage(documentId: String, pageId: String, sourceUri: String): Result<Page, AppError> {
+        failure?.let { return Result.Failure(it) }
+        replaced += Triple(documentId, pageId, sourceUri)
+        return Result.Success(Page(pageId, documentId, 0, "", "", "", PageFilter.ORIGINAL, 0, null, 1, 1))
+    }
     override suspend fun reorderPages(documentId: String, orderedIds: List<String>): Result<Unit, AppError> = error("not used")
     override suspend fun deletePage(documentId: String, pageId: String): Result<Unit, AppError> = error("not used")
 }

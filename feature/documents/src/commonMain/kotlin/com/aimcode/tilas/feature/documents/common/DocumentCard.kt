@@ -48,6 +48,8 @@ internal fun DocumentCard(
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             PageThumbnail(
                 imagePath = document.coverThumbPath,
+                // Thumbnail ditulis ulang di path yang sama setiap kali halaman diedit.
+                cacheKey = document.updatedAt,
                 contentDescription = null,
                 shape = if (isCard) ThumbnailShape.CARD else ThumbnailShape.DOCUMENT,
                 pageCount = document.pageCount.takeIf { it > 0 },

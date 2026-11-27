@@ -22,8 +22,20 @@ public interface PageRepository {
      */
     public suspend fun importPages(documentId: String, sourceUris: List<String>): Result<List<Page>, AppError>
 
-    /** Simpan perubahan filter, rotasi, crop, atau ukuran. */
+    /** Simpan perubahan data halaman tanpa membuat ulang gambar. */
     public suspend fun updatePage(page: Page): Result<Unit, AppError>
+
+    /**
+     * Terapkan [Page.filter], [Page.rotation], dan [Page.crop] yang baru: gambar proses dan thumbnail dibuat ulang
+     * dari gambar asli (yang tidak pernah diubah), lalu halaman disimpan. Satu halaman diproses dalam satu waktu.
+     */
+    public suspend fun applyEdits(page: Page): Result<Page, AppError>
+
+    /**
+     * Scan ulang: gambar dari [sourceUri] menggantikan halaman [pageId] di posisi yang sama.
+     * Halaman pengganti punya id baru dan mulai tanpa filter, rotasi, atau crop. File halaman lama dihapus.
+     */
+    public suspend fun replacePage(documentId: String, pageId: String, sourceUri: String): Result<Page, AppError>
 
     /** [orderedIds] harus berisi tepat semua halaman dokumen, kalau tidak hasilnya gagal dan urutan tidak berubah. */
     public suspend fun reorderPages(documentId: String, orderedIds: List<String>): Result<Unit, AppError>

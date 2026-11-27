@@ -25,6 +25,12 @@ sealed interface ScanDialog {
 sealed interface ScanAction {
     /** @param folderId folder tujuan dokumen baru (filter yang sedang aktif di Beranda). */
     data class Open(val folderId: String?) : ScanAction
+
+    /** Tambah halaman ke dokumen yang sudah ada: scanner langsung dibuka tanpa sheet mode. */
+    data class AddPages(val documentId: String) : ScanAction
+
+    /** Scan ulang satu halaman: scanner dibatasi 1 halaman, hasilnya menggantikan halaman itu. */
+    data class RescanPage(val documentId: String, val pageId: String) : ScanAction
     data object DismissSheet : ScanAction
     data class SelectMode(val mode: DocumentType) : ScanAction
     data class SelectCardType(val cardType: CardType) : ScanAction

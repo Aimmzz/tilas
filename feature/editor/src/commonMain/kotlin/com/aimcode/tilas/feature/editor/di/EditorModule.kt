@@ -6,5 +6,19 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val editorModule: Module = module {
-    viewModel { (documentId: String) -> EditorViewModel(documentId, get(), get()) }
+    viewModel { (documentId: String, startPage: Int) ->
+        EditorViewModel(
+            documentId = documentId,
+            startPage = startPage,
+            observeDocument = get(),
+            observePages = get(),
+            renameDocument = get(),
+            rotatePage = get(),
+            setPageFilter = get(),
+            applyFilterToAll = get(),
+            cropPage = get(),
+            deletePage = get(),
+            reorderPages = get(),
+        )
+    }
 }

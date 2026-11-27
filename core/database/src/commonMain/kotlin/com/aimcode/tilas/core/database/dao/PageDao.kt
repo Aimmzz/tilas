@@ -56,4 +56,13 @@ public interface PageDao {
         }
         return true
     }
+
+    /** Ganti satu halaman dengan halaman baru di indeks yang sama (scan ulang), dalam satu transaksi. */
+    @Transaction
+    public suspend fun replace(oldId: String, replacement: PageEntity): Boolean {
+        val old = getById(oldId) ?: return false
+        deleteById(oldId)
+        insert(listOf(replacement.copy(documentId = old.documentId, pageIndex = old.pageIndex)))
+        return true
+    }
 }

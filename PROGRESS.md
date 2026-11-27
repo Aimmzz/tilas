@@ -163,13 +163,47 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - Gate 16 KB lolos (tidak ada `.so` baru). Release 7,3 MB.
 
 ## M5 — Editor halaman
-- [ ] Pratinjau + swipe antar halaman + indikator
-- [ ] Filter (4 jenis, unit test `ImageFilters`), "terapkan ke semua"
-- [ ] Putar, crop quad + perspektif, scan ulang halaman, hapus halaman
-- [ ] Strip halaman: drag-to-reorder, tambah halaman
-- [ ] Auto-save, progress kalau > 300 ms
+- [x] Pratinjau + swipe antar halaman + indikator
+- [x] Filter (4 jenis, unit test `ImageFilters`), "terapkan ke semua"
+- [x] Putar, crop quad + perspektif, scan ulang halaman, hapus halaman
+- [x] Strip halaman: drag-to-reorder, tambah halaman
+- [x] Auto-save, progress kalau > 300 ms
 - Uji manual: dokumen 20 halaman tetap lancar, tidak OOM
 - Catatan:
+  - **Pipeline gambar (`core:storage`, commonMain, tanpa library baru):**
+    - `_orig` tidak pernah diubah. Setiap edit me-render ulang `_proc` (≤ 2480 px, JPEG 92) dan thumbnail (256 px, JPEG 80) dari `_orig`.
+    - Urutan: decode (EXIF) → crop perspektif (homografi, sampling bilinear) → putar → filter.
+    - Dokumen `CARD` dikunci ke rasio ID-1 saat crop.
+    - Tulis ke `.tmp` lalu `atomicMove`. Satu `Mutex` membatasi render satu halaman sekaligus supaya memori aman.
+  - **Filter:**
+    - Abu-abu: luminans 0,299/0,587/0,114.
+    - Tajam: stretch histogram 1–99% per kanal, lalu kontras ×1,25 dan saturasi ×1,3.
+    - Hitam putih: adaptive threshold dengan rata-rata blok dari jumlah geser terpisah (baris `ShortArray` + satu akumulator kolom). Hasilnya sama dengan integral image, tapi memori ±3× lebih kecil dan tanpa risiko overflow `Int`.
+    - Blok hitam putih mengikuti ukuran gambar (sisi pendek / 16, 31..127 px), ditambah ambang gelap absolut (luminans < 80 selalu hitam). Diubah setelah uji emulator: blok tetap 31 px membuat area gelap tebal jadi berongga.
+  - **Koordinat crop** disimpan relatif terhadap `_orig` yang sudah dikoreksi EXIF. UI crop menampilkan `_orig` diputar `rotation`, lalu dikonversi bolak-balik (`CropGeometry`). Quad penuh disimpan sebagai `null`.
+  - **Cache Coil:** file proses ditulis ulang di path yang sama, jadi kunci cache memori memakai `path#cacheKey`. Halaman memakai `filter|rotation|crop`, kartu Home memakai `updatedAt`.
+  - **Scan ulang dan tambah halaman:**
+    - Tombol "Ulangi" dan "+" diteruskan lewat `shared` ke `ScanFlowState.rescanPage` / `addPages`. `feature:editor` tidak bergantung pada `core:scanner` atau `feature:scan`.
+    - Scan ulang membuat halaman dengan id baru di index yang sama (`PageDao.replace`), lalu file lama dihapus. Batas picker 1 untuk scan ulang.
+  - **Editor:**
+    - Dikunci (`isBusy`) selama proses. Dialog progress baru muncul setelah 300 ms.
+    - "Terapkan ke semua" hanya me-render halaman yang filternya berbeda dan menampilkan "x dari n".
+    - Setelah "+", editor lompat ke halaman baru pertama.
+    - Back (tombol atas maupun back sistem/gesture) di mode crop membatalkan crop. Memakai `NavigationBackHandler` dari `org.jetbrains.androidx.navigationevent:navigationevent-compose` 1.1.0 (stabil terbaru, sudah ikut transitif lewat navigation-compose). `BackHandler` CMP sudah deprecated.
+    - Area sentuh crop melebar 24 dp di sekeliling gambar (`CROP_OVERLAY_INSET`), supaya handle di sudut bisa disentuh penuh dan tidak jatuh di zona gesture back.
+    - `NavigateBack` dikirim sekali saja walau halaman terakhir dihapus dan dokumen hilang bersamaan.
+  - **Ditunda:**
+    - Tombol "Simpan" di mockup ditunda ke M6 (belum ada layar Export), supaya tidak ada tombol mati.
+    - `IosImageCodec.decode` / `encodeJpeg` masih stub.
+  - **Test:**
+    - `core:storage` 25: `ImageFilters` 8, `ImageTransforms` 8, `ImageSizing` 4, `FileStore` 5.
+    - `core:domain` 18, termasuk `PageEditUseCasesTest` 7.
+    - `feature:editor` 16: `EditorViewModelTest` 12, `CropGeometryTest` 4.
+    - `feature:scan` 12.
+  - **Uji emulator (API 36):**
+    - Hitam putih, putar, crop perspektif, atur ulang crop, back di mode crop, hapus halaman, urut ulang, tambah halaman dan scan ulang lewat galeri (GMS dimatikan sementara).
+    - 20 halaman: "Terapkan ke semua" 19 halaman ±21 detik (±1 dtk/halaman di emulator), tanpa OOM. Thumbnail dan pratinjau ikut diperbarui.
+  - **Rilis:** `zipalign -c -P 16` lulus, tidak ada `.so` baru (tetap 12 file seperti M4).
 
 ## M6 — Simpan & bagikan
 - [ ] Sheet export: nama file (validasi), format, kertas, ukuran file + estimasi, watermark (default MATI), folder

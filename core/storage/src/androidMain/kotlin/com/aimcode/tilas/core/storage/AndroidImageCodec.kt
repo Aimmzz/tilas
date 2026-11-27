@@ -23,23 +23,58 @@ internal class AndroidImageCodec(private val context: Context) : ImageCodec {
     }
 
     override fun writeScaledJpeg(source: Path, target: Path, maxLongSide: Int, quality: Int): ImageSize {
+        val bitmap = decodeBitmap(source, maxLongSide)
+        try {
+            writeJpeg(bitmap, target, quality)
+            return ImageSize(bitmap.width, bitmap.height)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    override fun decode(path: Path, maxLongSide: Int): RgbaImage {
+        val bitmap = decodeBitmap(path, maxLongSide)
+        try {
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            return RgbaImage(bitmap.width, bitmap.height, pixels)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    override fun encodeJpeg(image: RgbaImage, target: Path, quality: Int) {
+        val bitmap = Bitmap.createBitmap(image.pixels, image.width, image.height, Bitmap.Config.ARGB_8888)
+        try {
+            writeJpeg(bitmap, target, quality)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    /** Decode dengan `inSampleSize` (hemat memori), lalu skala tepat + rotasi EXIF dalam satu langkah. */
+    private fun decodeBitmap(source: Path, maxLongSide: Int): Bitmap {
         val raw = decodeBounds(source)
-        val options = BitmapFactory.Options().apply { inSampleSize = sampleSizeFor(raw.width, raw.height, maxLongSide) }
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sampleSizeFor(raw.width, raw.height, maxLongSide)
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
         val decoded = BitmapFactory.decodeFile(source.toString(), options) ?: throw IOException("Cannot decode $source")
         val size = scaledSize(decoded.width, decoded.height, maxLongSide)
+        val rotation = rotationOf(source)
+        if (rotation == 0 && size.width == decoded.width && size.height == decoded.height) return decoded
         val matrix = Matrix().apply {
             postScale(size.width.toFloat() / decoded.width, size.height.toFloat() / decoded.height)
-            postRotate(rotationOf(source).toFloat())
+            postRotate(rotation.toFloat())
         }
         val output = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-        try {
-            FileOutputStream(target.toFile()).use { stream ->
-                if (!output.compress(Bitmap.CompressFormat.JPEG, quality, stream)) throw IOException("Cannot encode $target")
-            }
-            return ImageSize(output.width, output.height)
-        } finally {
-            if (output !== decoded) output.recycle()
-            decoded.recycle()
+        if (output !== decoded) decoded.recycle()
+        return output
+    }
+
+    private fun writeJpeg(bitmap: Bitmap, target: Path, quality: Int) {
+        FileOutputStream(target.toFile()).use { stream ->
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)) throw IOException("Cannot encode $target")
         }
     }
 

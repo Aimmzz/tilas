@@ -49,7 +49,7 @@ Gunakan **versi stabil terbaru** saat setup. Kunci semuanya di `gradle/libs.vers
 | Kebutuhan | Library |
 |---|---|
 | UI | Compose Multiplatform + Material 3 (`org.jetbrains.compose.material3`) |
-| Navigasi | `org.jetbrains.androidx.navigation:navigation-compose` (route type-safe dengan `@Serializable`) |
+| Navigasi | `org.jetbrains.androidx.navigation:navigation-compose` (route type-safe dengan `@Serializable`); back handler di layar memakai `org.jetbrains.androidx.navigationevent:navigationevent-compose` (`NavigationBackHandler`) |
 | ViewModel | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` |
 | DI | Koin (`koin-core`, `koin-compose`, `koin-compose-viewmodel`) |
 | Database | Room KMP (`androidx.room` runtime + compiler via KSP) + `androidx.sqlite:sqlite-bundled` |

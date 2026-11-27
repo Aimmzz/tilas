@@ -22,6 +22,7 @@ class KmpComposeConventionPlugin : Plugin<Project> {
                 implementation(libs.lib("compose-runtime"))
                 implementation(libs.lib("compose-foundation"))
                 implementation(libs.lib("compose-ui"))
+                implementation(libs.lib("androidx-navigationevent-compose"))
                 implementation(libs.lib("compose-material3"))
                 implementation(libs.lib("compose-components-resources"))
                 implementation(libs.lib("compose-ui-tooling-preview"))

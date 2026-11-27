@@ -167,4 +167,31 @@
     <string name="card_result_title">Card result</string>
     <string name="card_side_front">Front side</string>
     <string name="card_side_back">Back side</string>
+
+    <!-- Editor -->
+    <string name="editor_title_hint">Tap the title to rename</string>
+    <string name="editor_tool_crop">Crop</string>
+    <string name="editor_tool_rotate">Rotate</string>
+    <string name="editor_tool_filter">Filter</string>
+    <string name="editor_tool_rescan">Retake</string>
+    <string name="editor_tool_delete">Delete</string>
+    <string name="editor_filter_original">Original</string>
+    <string name="editor_filter_grayscale">Grayscale</string>
+    <string name="editor_filter_black_white">Black &amp; white</string>
+    <string name="editor_filter_sharp">Sharp</string>
+    <string name="editor_filter_apply_all">Apply to all pages</string>
+    <string name="editor_pages_label">Pages</string>
+    <string name="editor_pages_hint">hold &amp; drag to reorder</string>
+    <string name="editor_add_page">Add page</string>
+    <string name="editor_page_number">Page %1$d</string>
+    <string name="editor_crop_hint">Drag the four corners to the edges of the paper</string>
+    <string name="editor_crop_reset">Reset</string>
+    <string name="editor_crop_apply">Apply</string>
+    <string name="editor_crop_handle">Crop corner %1$d</string>
+    <string name="editor_delete_title">Delete this page?</string>
+    <string name="editor_delete_message">Page %1$d will be permanently deleted.</string>
+    <string name="editor_delete_last_message">This is the last page, so the document will be deleted too.</string>
+    <string name="editor_processing">Processing page…</string>
+    <string name="editor_processing_progress">Processing %1$d of %2$d…</string>
+    <string name="editor_error">The page couldn't be processed. Please try again.</string>
 </resources>

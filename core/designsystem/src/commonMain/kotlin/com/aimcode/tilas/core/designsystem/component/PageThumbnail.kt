@@ -1,5 +1,7 @@
 package com.aimcode.tilas.core.designsystem.component
 
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +53,7 @@ public fun PageThumbnail(
     modifier: Modifier = Modifier,
     shape: ThumbnailShape = ThumbnailShape.DOCUMENT,
     pageCount: Int? = null,
+    cacheKey: Any? = null,
 ) {
     val tokens = TilasTheme.tokens
     val thumbShape = MaterialTheme.shapes.extraSmall
@@ -65,7 +68,7 @@ public fun PageThumbnail(
         ) {
             if (imagePath != null) {
                 AsyncImage(
-                    model = imagePath,
+                    model = pageImageModel(imagePath, cacheKey),
                     contentDescription = contentDescription,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -99,7 +102,7 @@ public fun PageThumbnail(
 
 /**
  * Pratinjau satu halaman penuh (editor, hasil kartu): kertas `paper`, garis 2 dp, radius 4, gambar utuh ([ContentScale.Fit]).
- * [aspectRatio] = lebar / tinggi halaman.
+ * [aspectRatio] = lebar / tinggi halaman. [cacheKey] berubah setiap kali file gambar ditulis ulang.
  */
 @Composable
 public fun PagePreview(
@@ -107,11 +110,12 @@ public fun PagePreview(
     aspectRatio: Float,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    cacheKey: Any? = null,
 ) {
     val tokens = TilasTheme.tokens
     val shape = MaterialTheme.shapes.extraSmall
     AsyncImage(
-        model = imagePath,
+        model = pageImageModel(imagePath, cacheKey),
         contentDescription = contentDescription,
         contentScale = ContentScale.Fit,
         modifier = modifier
@@ -119,6 +123,30 @@ public fun PagePreview(
             .clip(shape)
             .background(tokens.paper)
             .border(tokens.borderThin, tokens.outlineStrong, shape),
+    )
+}
+
+/**
+ * Gambar halaman yang diputar [rotation] derajat searah jarum jam, mengisi penuh induknya. Induk harus berasio
+ * gambar setelah diputar; untuk 90/270 gambar diukur dengan lebar dan tinggi tertukar lalu diputar di tengah.
+ */
+@Composable
+public fun RotatedPageImage(imagePath: String, rotation: Int, modifier: Modifier = Modifier) {
+    AsyncImage(
+        model = imagePath,
+        contentDescription = null,
+        contentScale = ContentScale.FillBounds,
+        modifier = modifier.layout { measurable, constraints ->
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            val swap = ((rotation % 360) + 360) % 180 == 90
+            val placeable = measurable.measure(Constraints.fixed(if (swap) height else width, if (swap) width else height))
+            layout(width, height) {
+                placeable.placeWithLayer((width - placeable.width) / 2, (height - placeable.height) / 2) {
+                    rotationZ = rotation.toFloat()
+                }
+            }
+        },
     )
 }
 

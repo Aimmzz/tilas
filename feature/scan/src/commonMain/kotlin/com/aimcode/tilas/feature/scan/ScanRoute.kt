@@ -12,12 +12,22 @@ import com.aimcode.tilas.core.scanner.rememberDocumentScanner
 import com.aimcode.tilas.core.scanner.rememberImagePicker
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Pegangan alur scan untuk layar lain: [open] menampilkan sheet pilih mode. */
+/** Pegangan alur scan untuk layar lain: [open] membuka sheet pilih mode, [addPages] dan [rescanPage] langsung membuka scanner. */
 @Stable
 class ScanFlowState internal constructor(internal val viewModel: ScanViewModel) {
     /** @param folderId folder tujuan dokumen baru (`null` = tanpa folder). */
     fun open(folderId: String?) {
         viewModel.onAction(ScanAction.Open(folderId))
+    }
+
+    /** Scan halaman tambahan untuk dokumen [documentId] (tombol "+" di editor). */
+    fun addPages(documentId: String) {
+        viewModel.onAction(ScanAction.AddPages(documentId))
+    }
+
+    /** Scan ulang halaman [pageId] (tombol "Ulangi" di editor). */
+    fun rescanPage(documentId: String, pageId: String) {
+        viewModel.onAction(ScanAction.RescanPage(documentId, pageId))
     }
 }
 

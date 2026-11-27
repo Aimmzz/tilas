@@ -13,6 +13,13 @@ import com.aimcode.tilas.core.domain.usecase.folder.DeleteFolderUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.ObserveFoldersUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.RenameFolderUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.SetFolderColorUseCase
+import com.aimcode.tilas.core.domain.usecase.page.AddPagesUseCase
+import com.aimcode.tilas.core.domain.usecase.page.ApplyFilterToAllUseCase
+import com.aimcode.tilas.core.domain.usecase.page.CropPageUseCase
+import com.aimcode.tilas.core.domain.usecase.page.DeletePageUseCase
+import com.aimcode.tilas.core.domain.usecase.page.ReplacePageUseCase
+import com.aimcode.tilas.core.domain.usecase.page.RotatePageUseCase
+import com.aimcode.tilas.core.domain.usecase.page.SetPageFilterUseCase
 import com.aimcode.tilas.core.domain.usecase.page.ObservePagesUseCase
 import com.aimcode.tilas.core.domain.usecase.page.ReorderPagesUseCase
 import com.aimcode.tilas.core.domain.usecase.scan.CreateDocumentFromScanUseCase
@@ -54,6 +61,13 @@ public val domainModule: Module = module {
 
     factoryOf(::CreateDocumentFromScanUseCase)
     factoryOf(::ObservePagesUseCase)
+    factoryOf(::AddPagesUseCase)
+    factoryOf(::ReplacePageUseCase)
+    factoryOf(::RotatePageUseCase)
+    factoryOf(::SetPageFilterUseCase)
+    factoryOf(::CropPageUseCase)
+    factoryOf(::ApplyFilterToAllUseCase)
+    factoryOf(::DeletePageUseCase)
     factoryOf(::ReorderPagesUseCase)
     factoryOf(::ClearTemporaryExportsUseCase)
 }
