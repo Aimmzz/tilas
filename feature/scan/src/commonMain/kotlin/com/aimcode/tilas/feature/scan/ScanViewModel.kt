@@ -65,6 +65,12 @@ class ScanViewModel(
         }
 
     /** Halaman yang di-scan ulang; `null` kalau bukan scan ulang. */
+    private var targetMaxPages: Int
+        get() = savedState[KEY_TARGET_MAX_PAGES] ?: 0
+        set(value) {
+            savedState[KEY_TARGET_MAX_PAGES] = value
+        }
+
     private var targetPageId: String?
         get() = savedState[KEY_TARGET_PAGE]
         set(value) {
@@ -79,7 +85,7 @@ class ScanViewModel(
                 update { it.copy(sheetVisible = true, dialog = null) }
             }
             is ScanAction.AddPages -> {
-                setTarget(action.documentId, pageId = null)
+                setTarget(action.documentId, pageId = null, maxPages = action.maxPages.coerceAtLeast(0))
                 update { it.copy(dialog = null) }
                 send(ScanEffect.LaunchScanner(ScanConfig(pageLimit = pageLimit(), allowGalleryImport = true)))
             }
@@ -115,9 +121,10 @@ class ScanViewModel(
         }
     }
 
-    private fun setTarget(documentId: String?, pageId: String?) {
+    private fun setTarget(documentId: String?, pageId: String?, maxPages: Int = 0) {
         targetDocumentId = documentId
         targetPageId = pageId
+        targetMaxPages = maxPages
     }
 
     private fun import(uris: List<String>) {
@@ -166,12 +173,13 @@ class ScanViewModel(
     }
 
     /**
-     * Scan ulang: 1 halaman. Tambah halaman: tanpa batas (config mode dokumen, SPEC §7.4).
+     * Scan ulang: 1 halaman. Tambah halaman: tanpa batas (config mode dokumen, SPEC §7.4), kecuali pemanggil
+     * memberi batas (sisi belakang kartu: 1).
      * Dokumen baru: kartu 2 halaman (depan + belakang), mode lain tanpa batas.
      */
     private fun pageLimit(): Int = when {
         targetPageId != null -> 1
-        targetDocumentId != null -> 0
+        targetDocumentId != null -> targetMaxPages
         _state.value.mode == DocumentType.CARD -> CARD_PAGE_LIMIT
         else -> 0
     }
@@ -205,5 +213,6 @@ class ScanViewModel(
         private const val KEY_FOLDER = "scan_folder"
         private const val KEY_TARGET_DOCUMENT = "scan_target_document"
         private const val KEY_TARGET_PAGE = "scan_target_page"
+        private const val KEY_TARGET_MAX_PAGES = "scan_target_max_pages"
     }
 }

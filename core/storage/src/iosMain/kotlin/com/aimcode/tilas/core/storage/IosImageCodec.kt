@@ -23,5 +23,12 @@ internal class IosImageCodec : ImageCodec {
         watermark: (ImageSize) -> WatermarkSpec?,
     ): EncodedImage = unsupported()
 
+    override fun renderCardSheet(
+        sheet: ImageSize,
+        cards: List<SheetCard>,
+        type: EncodedImageType,
+        quality: Int,
+    ): EncodedImage = unsupported()
+
     private fun unsupported(): Nothing = throw UnsupportedOperationException("ImageCodec is not implemented on iOS yet")
 }

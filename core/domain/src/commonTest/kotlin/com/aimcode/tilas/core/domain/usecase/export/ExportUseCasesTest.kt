@@ -6,6 +6,7 @@ import com.aimcode.tilas.core.domain.repository.ExportRepository
 import com.aimcode.tilas.core.domain.repository.SettingsRepository
 import com.aimcode.tilas.core.model.AppLanguage
 import com.aimcode.tilas.core.model.Document
+import com.aimcode.tilas.core.model.CardLayout
 import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.core.model.ExportFormat
 import com.aimcode.tilas.core.model.ExportRequest
@@ -44,6 +45,8 @@ class ExportUseCasesTest {
 
         assertEquals(ExportFormat.JPG, defaultExportRequest(document(DocumentType.IMAGE), prefs).format)
         assertEquals(ExportFormat.PDF, defaultExportRequest(document(DocumentType.CARD), prefs).format)
+        assertNull(pdf.cardLayout)
+        assertEquals(CardLayout.STACKED, defaultExportRequest(document(DocumentType.CARD), prefs).cardLayout)
         assertEquals(FALLBACK_EXPORT_NAME, defaultExportRequest(document(title = "///"), prefs).fileName)
     }
 
@@ -113,8 +116,11 @@ private class FakeExports : ExportRepository {
     var fail = false
 
     override suspend fun clearTemporaryExports(): Result<Unit, AppError> = Result.Success(Unit)
-    override suspend fun estimateSizes(documentId: String, format: ExportFormat): Result<Map<Quality, Long>, AppError> =
-        Result.Success(emptyMap())
+    override suspend fun estimateSizes(
+        documentId: String,
+        format: ExportFormat,
+        cardLayout: CardLayout?,
+    ): Result<Map<Quality, Long>, AppError> = Result.Success(emptyMap())
     override suspend fun export(request: ExportRequest): Result<ExportedFiles, AppError> {
         lastRequest = request
         return if (fail) Result.Failure(AppError.StorageFull) else Result.Success(ExportedFiles(listOf("/x.pdf"), request.format))

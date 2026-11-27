@@ -4,19 +4,22 @@ import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.DispatcherProvider
 import com.aimcode.tilas.core.common.IdGenerator
 import com.aimcode.tilas.core.common.Result
+import com.aimcode.tilas.core.common.card.IdCard
 import com.aimcode.tilas.core.data.mapper.toEntity
 import com.aimcode.tilas.core.data.mapper.toModel
 import com.aimcode.tilas.core.database.dao.DocumentDao
 import com.aimcode.tilas.core.database.dao.PageDao
 import com.aimcode.tilas.core.domain.repository.PageRepository
+import com.aimcode.tilas.core.model.CropQuad
 import com.aimcode.tilas.core.model.Page
 import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.core.model.PageFilter
 import com.aimcode.tilas.core.storage.FileStore
-import com.aimcode.tilas.core.storage.ID1_ASPECT_RATIO
 import com.aimcode.tilas.core.storage.ImageCodec
 import com.aimcode.tilas.core.storage.ImageFilters
+import com.aimcode.tilas.core.storage.ImageSize
 import com.aimcode.tilas.core.storage.ImageTransforms
+import com.aimcode.tilas.core.storage.RgbaImage
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -130,8 +133,7 @@ internal class RoomPageRepository(
         val document = documentDao.getById(page.documentId)
         if (document == null || pageDao.getById(page.id) == null) return@ioResult Result.Failure(AppError.FileMissing)
         if (!fileStore.exists(page.originalPath.toPath())) return@ioResult Result.Failure(AppError.FileMissing)
-        val lockAspect = ID1_ASPECT_RATIO.takeIf { document.type == DocumentType.CARD.name }
-        render(page, lockAspect)
+        render(page, card = document.type == DocumentType.CARD.name)
         pageDao.update(page.toEntity(fileStore))
         touch(page.documentId)
         Result.Success(page)
@@ -154,9 +156,10 @@ internal class RoomPageRepository(
 
     /**
      * Asli → crop/perspektif → putar → filter → `_proc.jpg`, lalu thumbnail dari `_proc`.
+     * Kartu: crop dikunci ke rasio ID-1 dan hasilnya tepat 1012 × 638 px (tegak: 638 × 1012), SPEC §7.6.
      * Ditulis ke file sementara lalu dipindah, jadi gambar lama tetap utuh kalau proses gagal di tengah.
      */
-    private suspend fun render(page: Page, lockAspect: Float?) = withContext(dispatchers.default) {
+    private suspend fun render(page: Page, card: Boolean) = withContext(dispatchers.default) {
         renderLock.withLock {
             val processed = page.processedPath.toPath()
             val thumb = page.thumbPath.toPath()
@@ -164,7 +167,7 @@ internal class RoomPageRepository(
             val thumbTemp = fileStore.tempPathFor(thumb)
             try {
                 var image = imageCodec.decode(page.originalPath.toPath(), ImageCodec.PROCESS_LONG_SIDE)
-                page.crop?.let { image = ImageTransforms.warpPerspective(image, it, ImageCodec.PROCESS_LONG_SIDE, lockAspect) }
+                page.crop?.let { image = warp(image, it, card) }
                 image = ImageTransforms.rotate(image, page.rotation)
                 ImageFilters.apply(image, page.filter)
                 imageCodec.encodeJpeg(image, processedTemp, ImageCodec.PROCESS_QUALITY)
@@ -176,6 +179,13 @@ internal class RoomPageRepository(
                 fileStore.delete(thumbTemp)
             }
         }
+    }
+
+    private fun warp(image: RgbaImage, quad: CropQuad, card: Boolean): RgbaImage {
+        if (!card) return ImageTransforms.warpPerspective(image, quad, ImageCodec.PROCESS_LONG_SIDE)
+        val natural = ImageTransforms.outputSize(quad, image.width, image.height, ImageCodec.PROCESS_LONG_SIDE, IdCard.ASPECT_RATIO)
+        val (width, height) = IdCard.outputSize(vertical = natural.height > natural.width)
+        return ImageTransforms.warpPerspective(image, quad, exactSize = ImageSize(width, height))
     }
 
     override suspend fun updatePage(page: Page): Result<Unit, AppError> = dispatchers.io {

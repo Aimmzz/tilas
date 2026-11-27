@@ -9,6 +9,19 @@ public data class ImageSize(val width: Int, val height: Int)
 public enum class EncodedImageType { JPEG, PNG }
 
 /** Hasil encode di memori. */
+/**
+ * Satu kartu di lembar gambar: [source] digambar di kotak piksel ([left], [top], [width], [height]), lalu
+ * [watermark] (sudah dalam piksel kotak itu; `null` = tanpa watermark).
+ */
+public class SheetCard(
+    public val source: Path,
+    public val left: Int,
+    public val top: Int,
+    public val width: Int,
+    public val height: Int,
+    public val watermark: WatermarkSpec?,
+)
+
 public class EncodedImage(public val bytes: ByteArray, public val width: Int, public val height: Int)
 
 /**
@@ -45,6 +58,17 @@ public interface ImageCodec {
         type: EncodedImageType,
         quality: Int,
         watermark: (ImageSize) -> WatermarkSpec?,
+    ): EncodedImage
+
+    /**
+     * Gambar satu lembar kartu (JPG/PNG, SPEC §7.6): kanvas putih berukuran [sheet], tiap [SheetCard] diskalakan
+     * tepat ke kotaknya lalu diberi watermark-nya sendiri. File sumber tidak pernah diubah.
+     */
+    public fun renderCardSheet(
+        sheet: ImageSize,
+        cards: List<SheetCard>,
+        type: EncodedImageType,
+        quality: Int,
     ): EncodedImage
 
     public companion object {

@@ -82,4 +82,14 @@ class ImageTransformsTest {
         assertEquals(ImageSize(1000, 631), ImageTransforms.outputSize(quad, 1000, 900, 2480, ID1_ASPECT_RATIO))
         assertEquals(ImageSize(2480, 1240), ImageTransforms.outputSize(quad, 4000, 2000, 2480, null))
     }
+
+    @Test
+    fun exactSizeOverridesNaturalSize() {
+        val quad = CropQuad(PointF(0f, 0f), PointF(1f, 0f), PointF(1f, 1f), PointF(0f, 1f))
+        val big = RgbaImage(40, 30, IntArray(40 * 30) { 7 })
+        val out = ImageTransforms.warpPerspective(big, quad, exactSize = ImageSize(101, 64))
+        assertEquals(101, out.width)
+        assertEquals(64, out.height)
+        assertTrue(out.pixels.all { it == 7 })
+    }
 }

@@ -28,6 +28,7 @@ import com.aimcode.tilas.core.i18n.export_error_storage_full
 import com.aimcode.tilas.core.i18n.export_open
 import com.aimcode.tilas.core.i18n.export_saved_downloads
 import com.aimcode.tilas.core.i18n.export_saved_pictures
+import com.aimcode.tilas.core.model.CardLayout
 import com.aimcode.tilas.core.model.SaveLocation
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
@@ -35,9 +36,9 @@ import org.koin.compose.viewmodel.koinViewModel
 /** Pegangan alur export untuk layar lain. */
 @Stable
 class ExportFlowState internal constructor(internal val viewModel: ExportViewModel) {
-    /** Buka sheet "Simpan & bagikan" untuk [documentId]. */
-    fun open(documentId: String) {
-        viewModel.onAction(ExportAction.Open(documentId))
+    /** Buka sheet "Simpan & bagikan" untuk [documentId]. [cardLayout]: tata letak terpilih di layar hasil kartu. */
+    fun open(documentId: String, cardLayout: CardLayout? = null) {
+        viewModel.onAction(ExportAction.Open(documentId, cardLayout))
     }
 
     /** Bagikan langsung dengan pengaturan awal (tanpa watermark), tanpa sheet. */

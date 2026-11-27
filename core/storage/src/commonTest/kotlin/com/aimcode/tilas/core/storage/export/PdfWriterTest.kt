@@ -54,6 +54,26 @@ class PdfWriterTest {
     }
 
     @Test
+    fun pageCanHoldSeveralImages() {
+        val buffer = Buffer()
+        PdfWriter(buffer).apply {
+            addJpegPage(
+                SizePt(595f, 842f),
+                listOf(
+                    PlacedJpeg(fakeJpeg(1012, 638, 3), RectPt(176.17f, 618.06f, 242.65f, 153.07f)),
+                    PlacedJpeg(fakeJpeg(1012, 638, 3), RectPt(176.17f, 436.64f, 242.65f, 153.07f)),
+                ),
+            )
+            finish()
+        }
+        val text = buffer.readUtf8()
+        assertContains(text, "/XObject << /Im0 3 0 R /Im1 4 0 R >>")
+        assertContains(text, "242.65 0 0 153.07 176.17 618.06 cm\n/Im0 Do")
+        assertContains(text, "242.65 0 0 153.07 176.17 436.64 cm\n/Im1 Do")
+        assertContains(text, "/Kids [6 0 R] /Count 1")
+    }
+
+    @Test
     fun jpegInfoSkipsSegmentsBeforeFrameHeader() {
         val info = JpegInfo.read(fakeJpeg(width = 2480, height = 3508, components = 3))
         assertEquals(JpegInfo(2480, 3508, 3), info)

@@ -41,6 +41,9 @@ import com.aimcode.tilas.core.designsystem.component.TilasToggleCard
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.i18n.Res
+import com.aimcode.tilas.core.i18n.card_layout_label
+import com.aimcode.tilas.core.i18n.card_layout_side_by_side
+import com.aimcode.tilas.core.i18n.card_layout_stacked
 import com.aimcode.tilas.core.i18n.common_cancel
 import com.aimcode.tilas.core.i18n.common_save
 import com.aimcode.tilas.core.i18n.export_ad_free_note
@@ -77,6 +80,7 @@ import com.aimcode.tilas.core.i18n.export_watermark_text_empty
 import com.aimcode.tilas.core.i18n.export_watermark_text_placeholder
 import com.aimcode.tilas.core.i18n.export_working
 import com.aimcode.tilas.core.i18n.folder_none
+import com.aimcode.tilas.core.model.CardLayout
 import com.aimcode.tilas.core.model.ExportFormat
 import com.aimcode.tilas.core.model.FolderColor
 import com.aimcode.tilas.core.model.PaperSize
@@ -112,7 +116,12 @@ internal fun ExportSheetContent(state: ExportUiState, onAction: (ExportAction) -
         HandNote(stringResource(Res.string.export_ad_free_note), tilted = true)
         FileNameField(state, onAction)
         FormatSection(state, onAction)
-        if (state.format == ExportFormat.PDF) PaperSection(state, onAction)
+        val cardLayout = state.cardLayout
+        if (cardLayout != null) {
+            CardLayoutSection(cardLayout, onAction)
+        } else if (state.format == ExportFormat.PDF) {
+            PaperSection(state, onAction)
+        }
         QualitySection(state, onAction, separator)
         WatermarkSection(state, onAction)
         TilasDashedDivider()
@@ -192,6 +201,21 @@ private fun PaperSection(state: ExportUiState, onAction: (ExportAction) -> Unit)
                 )
             }
         }
+    }
+}
+
+/** Kartu: selalu satu lembar A4 ukuran asli, jadi yang dipilih hanya tata letaknya (SPEC §7.6). */
+@Composable
+private fun CardLayoutSection(layout: CardLayout, onAction: (ExportAction) -> Unit) {
+    val layouts = CardLayout.entries
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SectionLabel(stringResource(Res.string.card_layout_label))
+        TilasSegmented(
+            options = layouts.map { stringResource(it.label()) },
+            selectedIndex = layouts.indexOf(layout),
+            onSelect = { onAction(ExportAction.SelectCardLayout(layouts[it])) },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -331,6 +355,11 @@ private fun PaperSize.label(): StringResource = when (this) {
     PaperSize.FIT_IMAGE -> Res.string.export_paper_fit
 }
 
+private fun CardLayout.label(): StringResource = when (this) {
+    CardLayout.STACKED -> Res.string.card_layout_stacked
+    CardLayout.SIDE_BY_SIDE -> Res.string.card_layout_side_by_side
+}
+
 private fun Quality.label(): StringResource = when (this) {
     Quality.SMALL -> Res.string.export_quality_small
     Quality.MEDIUM -> Res.string.export_quality_medium
@@ -371,5 +400,7 @@ private fun ExportSheetLightPreview() = TilasPreview(dark = false) { Column { Ex
 @Preview
 @Composable
 private fun ExportSheetDarkPreview() = TilasPreview(dark = true) {
-    Column { ExportSheetContent(previewState.copy(watermarkEnabled = false, format = ExportFormat.PNG)) {} }
+    Column {
+        ExportSheetContent(previewState.copy(watermarkEnabled = false, format = ExportFormat.PNG, cardLayout = CardLayout.STACKED)) {}
+    }
 }

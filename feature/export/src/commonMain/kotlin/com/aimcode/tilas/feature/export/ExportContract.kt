@@ -2,6 +2,7 @@ package com.aimcode.tilas.feature.export
 
 import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.FileNameFormatter
+import com.aimcode.tilas.core.model.CardLayout
 import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.core.model.ExportFormat
 import com.aimcode.tilas.core.model.Folder
@@ -22,6 +23,8 @@ data class ExportUiState(
     val fileName: String = "",
     val format: ExportFormat = ExportFormat.PDF,
     val paper: PaperSize = PaperSize.A4,
+    /** Tata letak lembar kartu; `null` = bukan kartu (pilihan kertas ditampilkan). */
+    val cardLayout: CardLayout? = null,
     val quality: Quality = Quality.MEDIUM,
     val watermarkEnabled: Boolean = false,
     val watermarkText: String = "",
@@ -43,7 +46,8 @@ data class ExportUiState(
 }
 
 sealed interface ExportAction {
-    data class Open(val documentId: String) : ExportAction
+    /** @param cardLayout tata letak dari layar hasil kartu; `null` = pakai default dokumen. */
+    data class Open(val documentId: String, val cardLayout: CardLayout? = null) : ExportAction
 
     /** "Bagikan" dari menu dokumen: langsung bagikan dengan pengaturan awal, tanpa sheet. */
     data class QuickShare(val documentId: String) : ExportAction
@@ -51,6 +55,7 @@ sealed interface ExportAction {
     data class FileNameChange(val text: String) : ExportAction
     data class SelectFormat(val format: ExportFormat) : ExportAction
     data class SelectPaper(val paper: PaperSize) : ExportAction
+    data class SelectCardLayout(val layout: CardLayout) : ExportAction
     data class SelectQuality(val quality: Quality) : ExportAction
     data class SetWatermarkEnabled(val enabled: Boolean) : ExportAction
     data class WatermarkTextChange(val text: String) : ExportAction

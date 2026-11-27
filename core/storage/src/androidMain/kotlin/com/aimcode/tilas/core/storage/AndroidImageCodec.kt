@@ -3,7 +3,11 @@ package com.aimcode.tilas.core.storage
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Rect
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import com.aimcode.tilas.core.storage.export.WatermarkFont
@@ -90,6 +94,43 @@ internal class AndroidImageCodec(
     }
 
     /** Decode dengan `inSampleSize` (hemat memori), lalu skala tepat + rotasi EXIF dalam satu langkah. */
+    override fun renderCardSheet(
+        sheet: ImageSize,
+        cards: List<SheetCard>,
+        type: EncodedImageType,
+        quality: Int,
+    ): EncodedImage {
+        val canvasBitmap = Bitmap.createBitmap(sheet.width, sheet.height, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(canvasBitmap)
+            canvas.drawColor(Color.WHITE)
+            val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+            for (card in cards) {
+                val tile = Bitmap.createBitmap(card.width, card.height, Bitmap.Config.ARGB_8888)
+                try {
+                    val source = decodeBitmap(card.source, maxOf(card.width, card.height))
+                    try {
+                        Canvas(tile).drawBitmap(source, null, Rect(0, 0, card.width, card.height), paint)
+                    } finally {
+                        source.recycle()
+                    }
+                    card.watermark?.let { watermarkPainter.draw(tile, it) }
+                    canvas.drawBitmap(tile, card.left.toFloat(), card.top.toFloat(), paint)
+                } finally {
+                    tile.recycle()
+                }
+            }
+            val format = if (type == EncodedImageType.PNG) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+            val bytes = ByteArrayOutputStream().use { stream ->
+                if (!canvasBitmap.compress(format, quality, stream)) throw IOException("Cannot encode card sheet")
+                stream.toByteArray()
+            }
+            return EncodedImage(bytes, canvasBitmap.width, canvasBitmap.height)
+        } finally {
+            canvasBitmap.recycle()
+        }
+    }
+
     private fun decodeBitmap(source: Path, maxLongSide: Int): Bitmap {
         val raw = decodeBounds(source)
         val options = BitmapFactory.Options().apply {

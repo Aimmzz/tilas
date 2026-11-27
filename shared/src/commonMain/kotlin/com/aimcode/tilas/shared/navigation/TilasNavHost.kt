@@ -116,6 +116,9 @@ internal fun TilasNavHost(
                 CardResultRouteScreen(
                     documentId = entry.toRoute<CardResultRoute>().documentId,
                     onBack = { navController.popBackStack() },
+                    onRescanPage = scanFlow::rescanPage,
+                    onAddBack = scanFlow::addCardBack,
+                    onExport = { id, layout -> exportFlow.open(id, layout) },
                 )
             }
         }

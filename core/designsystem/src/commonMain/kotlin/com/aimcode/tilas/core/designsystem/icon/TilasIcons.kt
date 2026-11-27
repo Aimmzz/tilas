@@ -98,6 +98,12 @@ public object TilasIcons {
     public val Download: ImageVector by lazy {
         lineIcon("Download", 2.4f, "M12 4v11M7 10l5 5 5-5M5 20h14")
     }
+    public val Lock: ImageVector by lazy {
+        lineIcon("Lock", 2.2f, "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M8 11V7a4 4 0 0 1 8 0v4")
+    }
+    public val Info: ImageVector by lazy {
+        lineIcon("Info", 2.2f, circle(12f, 12f, 9f), "M12 11v6M12 7.5v0.5")
+    }
 
     private fun circle(cx: Float, cy: Float, r: Float): String =
         "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"

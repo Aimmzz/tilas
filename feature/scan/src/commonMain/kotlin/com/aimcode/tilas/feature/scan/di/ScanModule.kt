@@ -9,5 +9,5 @@ import org.koin.dsl.module
 
 val scanModule: Module = module {
     viewModelOf(::ScanViewModel)
-    viewModel { (documentId: String) -> CardResultViewModel(documentId, get(), get()) }
+    viewModel { (documentId: String) -> CardResultViewModel(documentId, get(), get(), get()) }
 }

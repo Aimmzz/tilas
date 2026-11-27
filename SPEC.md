@@ -326,12 +326,14 @@ Output:
 ### 7.6 Mode kartu (`feature:scan`) — mockup "4. Mode kartu"
 - Rasio ID-1: **85,6 × 54 mm (1,586 : 1)**. Berlaku untuk KTP, SIM, debit/kredit, NPWP, BPJS, kartu pelajar.
 - Setelah ML Kit mengembalikan 1–2 gambar (sudah dikoreksi perspektif):
-  1. Hitung rasio gambar. Kalau dalam toleransi ±12% dari 1,586 (atau kebalikannya untuk kartu vertikal), crop tengah ke rasio tepat.
-  2. Kalau di luar toleransi (deteksi meleset), buka crop manual dengan bingkai rasio terkunci.
-  3. Resize ke 1012 × 638 px (≈ 300 dpi).
-- Layar hasil: status "Sisi depan ✓ / Sisi belakang ✓", pratinjau lembar A4, pilihan tata letak **Atas-bawah** / **Berdampingan**, info privasi "Data kartu hanya tersimpan di HP ini", tombol "Ulangi sisi" dan "Lanjut simpan" (→ sheet Export).
-- Lembar cetak: A4, kartu ukuran asli (242,6 × 153,1 pt), center horizontal, jarak antar kartu 10 mm, mulai 25 mm dari atas. Berdampingan: dua kartu sejajar dengan jarak 8 mm.
-- Satu sisi saja juga boleh (tombol "Lewati sisi belakang").
+  1. Hitung rasio gambar (sisi panjang / sisi pendek). Kalau dalam toleransi ±12% dari 1,586, crop tengah ke rasio tepat. Hasilnya disimpan sebagai `crop` halaman; kartu dengan `crop == null` berarti "belum dipotong".
+  2. Kalau di luar toleransi (deteksi meleset), buka crop manual otomatis (sekali per halaman). Bingkai berupa persegi panjang tegak dengan rasio terkunci: bisa digeser, diubah ukurannya dari sudut, dan diputar ke vertikal/horizontal (tombol "Putar bingkai"). Bingkai seluas gambar tetap disimpan (tidak dijadikan `null`).
+  3. `_proc` kartu selalu tepat 1012 × 638 px (vertikal 638 × 1012, ≈ 300 dpi), termasuk diperbesar kalau sumbernya lebih kecil.
+- Hal yang sama berlaku untuk scan ulang satu sisi dan menambah sisi belakang.
+- Layar hasil: status "Sisi depan ✓ / Sisi belakang ✓" (sisi yang belum dipotong: "Perlu dipotong"), pratinjau lembar A4, pilihan tata letak **Atas-bawah** / **Berdampingan**, info privasi "Data kartu hanya tersimpan di HP ini", tombol "Ulangi sisi" dan "Lanjut simpan" (→ sheet Export dengan tata letak terpilih). Ketuk sisi untuk "Atur potongan" atau "Scan ulang". Baris chip jenis kartu di mockup tidak dipakai: jenis sudah dipilih di sheet scan.
+- Lembar cetak: selalu A4, kartu ukuran asli (242,6 × 153,1 pt), center horizontal, jarak antar kartu 10 mm, mulai 25 mm dari atas. Berdampingan: dua kartu sejajar dengan jarak 8 mm.
+- Export kartu: sheet Export menampilkan pilihan tata letak sebagai ganti pilihan kertas. PDF = satu halaman A4 berisi satu JPEG per kartu (≤ 1012 px, kualitas JPEG sesuai preset). JPG/PNG = **satu gambar lembar A4** (tinggi = sisi panjang preset), bukan satu file per sisi. Watermark digambar per kartu, ukurannya relatif ke lebar kartu (kartu dianggap selebar acuan 595 pt), supaya tetap terbaca. "Bagikan" langsung dari menu dokumen memakai Atas-bawah.
+- Satu sisi saja juga boleh: tile sisi belakang menampilkan "Dilewati · ketuk untuk tambah", yang membuka scanner dengan batas 1 halaman.
 - Untuk jenis Debit/Kredit, tampilkan tip: "Tutup nomor CVV sebelum dibagikan."
 
 ### 7.7 Pengaturan (`feature:settings`) — mockup "5. Pengaturan"

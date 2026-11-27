@@ -18,6 +18,7 @@ import com.aimcode.tilas.core.domain.usecase.export.ShareExportUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.ObserveFoldersUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.ObserveSettingsUseCase
 import com.aimcode.tilas.core.model.AppLanguage
+import com.aimcode.tilas.core.model.CardLayout
 import com.aimcode.tilas.core.model.CardType
 import com.aimcode.tilas.core.model.Document
 import com.aimcode.tilas.core.model.DocumentType
@@ -97,6 +98,36 @@ class ExportViewModelTest {
         assertEquals("Hanya untuk CPNS", state.watermarkText)
         assertEquals(0.4f, state.watermarkOpacity)
         assertEquals(WatermarkStyle.TILED, state.watermarkStyle)
+    }
+
+    @Test
+    fun cardDocumentUsesLayoutFromCallerAndSendsItWithRequest() = runTest {
+        documents.document.update { it?.copy(type = DocumentType.CARD, cardType = CardType.KTP) }
+        val vm = viewModel()
+        vm.onAction(ExportAction.Open("d1", CardLayout.SIDE_BY_SIDE))
+        assertEquals(CardLayout.SIDE_BY_SIDE, vm.state.value.cardLayout)
+        assertEquals(CardLayout.SIDE_BY_SIDE, exports.lastEstimateLayout)
+
+        vm.onAction(ExportAction.SelectCardLayout(CardLayout.STACKED))
+        assertEquals(CardLayout.STACKED, exports.lastEstimateLayout)
+        vm.onAction(ExportAction.SelectFormat(ExportFormat.JPG))
+        vm.onAction(ExportAction.Save)
+        assertEquals(CardLayout.STACKED, exports.lastRequest?.cardLayout)
+        assertEquals(ExportFormat.JPG, exports.lastRequest?.format)
+    }
+
+    @Test
+    fun cardDocumentDefaultsToStackedAndOtherDocumentsIgnoreLayout() = runTest {
+        val vm = viewModel()
+        vm.onAction(ExportAction.Open("d1", CardLayout.SIDE_BY_SIDE))
+        assertNull(vm.state.value.cardLayout)
+        vm.onAction(ExportAction.SelectCardLayout(CardLayout.STACKED))
+        assertNull(vm.state.value.cardLayout)
+        vm.onAction(ExportAction.Dismiss)
+
+        documents.document.update { it?.copy(type = DocumentType.CARD, cardType = CardType.SIM) }
+        vm.onAction(ExportAction.Open("d1"))
+        assertEquals(CardLayout.STACKED, vm.state.value.cardLayout)
     }
 
     @Test
@@ -310,6 +341,7 @@ private class FakeSettings : SettingsRepository {
 private class FakeExports : ExportRepository {
     var lastRequest: ExportRequest? = null
     var lastEstimateFormat: ExportFormat? = null
+    var lastEstimateLayout: CardLayout? = null
     var needsPermission = false
     var exportCount = 0
     var shareCount = 0
@@ -317,8 +349,13 @@ private class FakeExports : ExportRepository {
 
     override suspend fun clearTemporaryExports(): Result<Unit, AppError> = Result.Success(Unit)
 
-    override suspend fun estimateSizes(documentId: String, format: ExportFormat): Result<Map<Quality, Long>, AppError> {
+    override suspend fun estimateSizes(
+        documentId: String,
+        format: ExportFormat,
+        cardLayout: CardLayout?,
+    ): Result<Map<Quality, Long>, AppError> {
         lastEstimateFormat = format
+        lastEstimateLayout = cardLayout
         val base = (format.ordinal + 1) * 1_000L
         return Result.Success(Quality.entries.associateWith { base * (it.ordinal + 1) })
     }

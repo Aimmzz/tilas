@@ -4,6 +4,7 @@ import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.Result
 import com.aimcode.tilas.core.domain.repository.DocumentRepository
 import com.aimcode.tilas.core.domain.repository.PageRepository
+import com.aimcode.tilas.core.domain.usecase.card.AutoCropCardPagesUseCase
 import com.aimcode.tilas.core.domain.usecase.document.GenerateDefaultTitleUseCase
 import com.aimcode.tilas.core.model.AppLanguage
 import com.aimcode.tilas.core.model.CardType
@@ -39,6 +40,7 @@ class CreateDocumentFromScanUseCaseTest {
             },
             timeZone = { TimeZone.of("Asia/Jakarta") },
         ),
+        autoCropCard = AutoCropCardPagesUseCase(pages),
     )
 
     private fun request(
@@ -64,6 +66,28 @@ class CreateDocumentFromScanUseCaseTest {
         val document = assertIs<Result.Success<Document>>(useCase(request(DocumentType.CARD, CardType.KTP))).data
         assertEquals("KTP 26 Nov 2026 16.33", document.title)
         assertEquals(CardType.KTP, document.cardType)
+    }
+
+    @Test
+    fun cardSidesWithinToleranceAreAutoCropped() = runTest {
+        pages.size = 1600 to 1000
+        useCase(request(DocumentType.CARD, CardType.KTP))
+        assertEquals(2, pages.edited.size)
+        assertTrue(pages.edited.all { it.crop != null })
+    }
+
+    @Test
+    fun cardSidesOutOfToleranceWaitForManualCrop() = runTest {
+        pages.size = 1000 to 1000
+        useCase(request(DocumentType.CARD, CardType.KTP))
+        assertTrue(pages.edited.isEmpty())
+    }
+
+    @Test
+    fun documentsAreNeverAutoCropped() = runTest {
+        pages.size = 1600 to 1000
+        useCase(request(DocumentType.DOCUMENT))
+        assertTrue(pages.edited.isEmpty())
     }
 
     @Test
@@ -138,7 +162,9 @@ private class RecordingDocumentRepository(private val now: Instant) : DocumentRe
 
 private class RecordingPageRepository : PageRepository {
     val imported = mutableMapOf<String, List<String>>()
+    val edited = mutableListOf<Page>()
     var failWith: AppError? = null
+    var size = 100 to 200
 
     override fun observePages(documentId: String): Flow<List<Page>> = emptyFlow()
     override suspend fun getPages(documentId: String): Result<List<Page>, AppError> = error("not used")
@@ -159,15 +185,18 @@ private class RecordingPageRepository : PageRepository {
                     filter = PageFilter.ORIGINAL,
                     rotation = 0,
                     crop = null,
-                    widthPx = 100,
-                    heightPx = 200,
+                    widthPx = size.first,
+                    heightPx = size.second,
                 )
             },
         )
     }
 
     override suspend fun updatePage(page: Page): Result<Unit, AppError> = error("not used")
-    override suspend fun applyEdits(page: Page): Result<Page, AppError> = error("not used")
+    override suspend fun applyEdits(page: Page): Result<Page, AppError> {
+        edited += page
+        return Result.Success(page)
+    }
     override suspend fun replacePage(documentId: String, pageId: String, sourceUri: String): Result<Page, AppError> =
         error("not used")
     override suspend fun reorderPages(documentId: String, orderedIds: List<String>): Result<Unit, AppError> = error("not used")

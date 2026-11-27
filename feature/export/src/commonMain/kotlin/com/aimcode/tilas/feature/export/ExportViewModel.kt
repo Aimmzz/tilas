@@ -16,6 +16,7 @@ import com.aimcode.tilas.core.domain.usecase.export.ShareExportUseCase
 import com.aimcode.tilas.core.domain.usecase.export.defaultExportRequest
 import com.aimcode.tilas.core.domain.usecase.folder.ObserveFoldersUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.ObserveSettingsUseCase
+import com.aimcode.tilas.core.model.CardLayout
 import com.aimcode.tilas.core.model.ExportRequest
 import com.aimcode.tilas.core.model.ExportedFiles
 import com.aimcode.tilas.core.model.SavedExport
@@ -69,7 +70,7 @@ class ExportViewModel(
 
     fun onAction(action: ExportAction) {
         when (action) {
-            is ExportAction.Open -> open(action.documentId)
+            is ExportAction.Open -> open(action.documentId, action.cardLayout)
             is ExportAction.QuickShare -> quickShare(action.documentId)
             ExportAction.Dismiss -> close()
             is ExportAction.FileNameChange -> _state.update { it.copy(fileName = FileNameFormatter.filterInput(action.text)) }
@@ -78,6 +79,10 @@ class ExportViewModel(
                 estimate()
             }
             is ExportAction.SelectPaper -> _state.update { it.copy(paper = action.paper) }
+            is ExportAction.SelectCardLayout -> if (_state.value.cardLayout != null && action.layout != _state.value.cardLayout) {
+                _state.update { it.copy(cardLayout = action.layout) }
+                estimate()
+            }
             is ExportAction.SelectQuality -> _state.update { it.copy(quality = action.quality) }
             is ExportAction.SetWatermarkEnabled -> _state.update { it.copy(watermarkEnabled = action.enabled) }
             is ExportAction.WatermarkTextChange -> _state.update { it.copy(watermarkText = action.text.take(MAX_WATERMARK_LENGTH)) }
@@ -96,7 +101,7 @@ class ExportViewModel(
     }
 
     /** Setiap pembukaan mulai dari awal: watermark MATI, nilai lain dari dokumen dan setelan. */
-    private fun open(documentId: String) {
+    private fun open(documentId: String, cardLayout: CardLayout?) {
         if (_state.value.working) return
         openJob?.cancel()
         openJob = viewModelScope.launch {
@@ -113,6 +118,8 @@ class ExportViewModel(
                     fileName = defaults.fileName,
                     format = defaults.format,
                     paper = defaults.paperSize,
+                    // Kartu selalu punya tata letak; dokumen lain tidak, apa pun yang dikirim pemanggil.
+                    cardLayout = defaults.cardLayout?.let { cardLayout ?: it },
                     quality = defaults.quality,
                     watermarkEnabled = false,
                     watermarkText = settings.lastWatermarkText,
@@ -136,11 +143,14 @@ class ExportViewModel(
     private fun estimate() {
         val documentId = _state.value.documentId ?: return
         val format = _state.value.format
+        val layout = _state.value.cardLayout
         estimateJob?.cancel()
         estimateJob = viewModelScope.launch {
             _state.update { it.copy(estimates = emptyMap(), estimating = true) }
-            val estimates = (estimateSize(documentId, format) as? Result.Success)?.data.orEmpty()
-            _state.update { if (it.format == format) it.copy(estimates = estimates, estimating = false) else it }
+            val estimates = (estimateSize(documentId, format, layout) as? Result.Success)?.data.orEmpty()
+            _state.update {
+                if (it.format == format && it.cardLayout == layout) it.copy(estimates = estimates, estimating = false) else it
+            }
         }
     }
 
@@ -234,7 +244,7 @@ class ExportViewModel(
             paperSize = paper,
             quality = quality,
             watermark = if (watermarkEnabled) WatermarkOptions(watermarkText.trim(), watermarkOpacity, watermarkStyle) else null,
-            cardLayout = null,
+            cardLayout = cardLayout,
         )
     }
 

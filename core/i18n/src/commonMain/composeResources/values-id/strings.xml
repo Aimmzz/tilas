@@ -160,10 +160,29 @@
     <string name="card_type_npwp">NPWP</string>
     <string name="card_type_other">Lainnya</string>
     <string name="editor_page_indicator">Halaman %1$d dari %2$d</string>
-    <string name="editor_coming_soon">Filter, crop, dan putar hadir di pembaruan berikutnya.</string>
-    <string name="card_result_title">Hasil kartu</string>
+    <string name="card_result_title">Mode kartu</string>
     <string name="card_side_front">Sisi depan</string>
     <string name="card_side_back">Sisi belakang</string>
+    <string name="card_status_done">Selesai</string>
+    <string name="card_status_needs_crop">Perlu dipotong</string>
+    <string name="card_status_skipped">Dilewati · ketuk untuk tambah</string>
+    <string name="card_sheet_caption">A4 · ukuran asli 85,6 × 54 mm</string>
+    <string name="card_auto_cropped_note">terpotong otomatis, pas ukurannya</string>
+    <string name="card_layout_label">Tata letak</string>
+    <string name="card_layout_stacked">Atas-bawah</string>
+    <string name="card_layout_side_by_side">Berdampingan</string>
+    <string name="card_privacy_note">Data kartu hanya tersimpan di HP ini, tidak dikirim ke mana pun.</string>
+    <string name="card_cvv_tip">Tutup nomor CVV sebelum dibagikan.</string>
+    <string name="card_redo_side">Ulangi sisi</string>
+    <string name="card_continue_save">Lanjut simpan</string>
+    <string name="card_redo_title">Ulangi sisi mana?</string>
+    <string name="card_side_rescan">Scan ulang</string>
+    <string name="card_side_adjust_crop">Atur potongan</string>
+    <string name="card_add_back">Scan sisi belakang</string>
+    <string name="card_crop_title">Atur potongan</string>
+    <string name="card_crop_hint">Geser bingkai atau sudutnya. Bentuknya tetap seperti kartu.</string>
+    <string name="card_crop_needed_hint">Tepi kartu tidak terdeteksi pas. Cocokkan bingkai dengan kartu.</string>
+    <string name="card_crop_rotate">Putar bingkai</string>
 
     <!-- Editor -->
     <string name="editor_title_hint">Ketuk judul untuk ganti nama</string>

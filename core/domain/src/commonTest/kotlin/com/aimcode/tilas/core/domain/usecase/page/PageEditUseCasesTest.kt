@@ -4,6 +4,7 @@ import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.Result
 import com.aimcode.tilas.core.domain.repository.DocumentRepository
 import com.aimcode.tilas.core.domain.repository.PageRepository
+import com.aimcode.tilas.core.domain.usecase.card.AutoCropCardPagesUseCase
 import com.aimcode.tilas.core.model.CardType
 import com.aimcode.tilas.core.model.CropQuad
 import com.aimcode.tilas.core.model.Document
@@ -81,7 +82,7 @@ class PageEditUseCasesTest {
 
     @Test
     fun addPagesRejectsEmptySelection() = runTest {
-        assertEquals(Result.Failure(AppError.ScanCancelled), AddPagesUseCase(repo)("d1", emptyList()))
+        assertEquals(Result.Failure(AppError.ScanCancelled), AddPagesUseCase(FakeDocuments(), repo, AutoCropCardPagesUseCase(repo))("d1", emptyList()))
     }
 }
 

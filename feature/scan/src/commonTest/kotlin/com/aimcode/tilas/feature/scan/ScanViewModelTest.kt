@@ -6,6 +6,7 @@ import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.Result
 import com.aimcode.tilas.core.domain.repository.DocumentRepository
 import com.aimcode.tilas.core.domain.repository.PageRepository
+import com.aimcode.tilas.core.domain.usecase.card.AutoCropCardPagesUseCase
 import com.aimcode.tilas.core.domain.usecase.document.GenerateDefaultTitleUseCase
 import com.aimcode.tilas.core.domain.usecase.page.AddPagesUseCase
 import com.aimcode.tilas.core.domain.usecase.page.ReplacePageUseCase
@@ -65,9 +66,10 @@ class ScanViewModelTest {
                 },
                 timeZone = { TimeZone.of("Asia/Jakarta") },
             ),
+            autoCropCard = AutoCropCardPagesUseCase(pages),
         ),
-        addPages = AddPagesUseCase(pages),
-        replacePage = ReplacePageUseCase(pages),
+        addPages = AddPagesUseCase(documents, pages, AutoCropCardPagesUseCase(pages)),
+        replacePage = ReplacePageUseCase(documents, pages, AutoCropCardPagesUseCase(pages)),
         localeController = FakeLocale,
     )
 
@@ -177,6 +179,19 @@ class ScanViewModelTest {
         assertFalse(vm.state.value.sheetVisible)
         assertEquals(listOf("content://a", "content://b"), pages.imported["d7"])
         assertTrue(documents.created.isEmpty())
+    }
+
+    @Test
+    fun addingCardBackIsLimitedToOnePage() = runTest {
+        val vm = viewModel()
+        vm.effects.test {
+            vm.onAction(ScanAction.AddPages("d7", maxPages = 1))
+            assertEquals(ScanEffect.LaunchScanner(ScanConfig(pageLimit = 1, allowGalleryImport = true)), awaitItem())
+            vm.onAction(ScanAction.PickFromGallery)
+            assertEquals(ScanEffect.LaunchPicker(maxItems = 1), awaitItem())
+        }
+        vm.onAction(ScanAction.GalleryPicked(listOf("content://back", "content://extra")))
+        assertEquals(listOf("content://back"), pages.imported["d7"])
     }
 
     @Test

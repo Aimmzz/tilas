@@ -6,7 +6,9 @@ import com.aimcode.tilas.core.common.Result
 import com.aimcode.tilas.core.domain.repository.DocumentRepository
 import com.aimcode.tilas.core.domain.repository.ExportRepository
 import com.aimcode.tilas.core.domain.repository.SettingsRepository
+import com.aimcode.tilas.core.model.CardLayout
 import com.aimcode.tilas.core.model.Document
+import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.core.model.ExportFormat
 import com.aimcode.tilas.core.model.ExportRequest
 import com.aimcode.tilas.core.model.ExportedFiles
@@ -21,7 +23,7 @@ public const val FALLBACK_EXPORT_NAME: String = "Tilas"
 
 /**
  * Permintaan export awal untuk [document] (SPEC §7.5): nama dari judul, format sesuai jenis, kertas dan kualitas dari
- * setelan, **tanpa watermark**.
+ * setelan, **tanpa watermark**. Kartu: lembar bertumpuk (SPEC §7.6).
  */
 public fun defaultExportRequest(document: Document, settings: UserSettings): ExportRequest = ExportRequest(
     documentId = document.id,
@@ -30,12 +32,15 @@ public fun defaultExportRequest(document: Document, settings: UserSettings): Exp
     paperSize = settings.defaultPaper,
     quality = settings.defaultQuality,
     watermark = null,
-    cardLayout = null,
+    cardLayout = if (document.type == DocumentType.CARD) CardLayout.STACKED else null,
 )
 
 public class EstimateExportSizeUseCase(private val exports: ExportRepository) {
-    public suspend operator fun invoke(documentId: String, format: ExportFormat): Result<Map<Quality, Long>, AppError> =
-        exports.estimateSizes(documentId, format)
+    public suspend operator fun invoke(
+        documentId: String,
+        format: ExportFormat,
+        cardLayout: CardLayout? = null,
+    ): Result<Map<Quality, Long>, AppError> = exports.estimateSizes(documentId, format, cardLayout)
 }
 
 /** Export ke file sementara. Kalau watermark dipakai, teks/opacity/gayanya diingat untuk export berikutnya. */

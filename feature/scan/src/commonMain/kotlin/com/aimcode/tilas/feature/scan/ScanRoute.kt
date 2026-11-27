@@ -25,6 +25,11 @@ class ScanFlowState internal constructor(internal val viewModel: ScanViewModel) 
         viewModel.onAction(ScanAction.AddPages(documentId))
     }
 
+    /** Scan sisi belakang kartu yang tadinya dilewati: satu halaman saja. */
+    fun addCardBack(documentId: String) {
+        viewModel.onAction(ScanAction.AddPages(documentId, maxPages = 1))
+    }
+
     /** Scan ulang halaman [pageId] (tombol "Ulangi" di editor). */
     fun rescanPage(documentId: String, pageId: String) {
         viewModel.onAction(ScanAction.RescanPage(documentId, pageId))

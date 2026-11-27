@@ -163,10 +163,29 @@
     <string name="card_type_npwp">NPWP</string>
     <string name="card_type_other">Other</string>
     <string name="editor_page_indicator">Page %1$d of %2$d</string>
-    <string name="editor_coming_soon">Filters, crop and rotate arrive in the next update.</string>
-    <string name="card_result_title">Card result</string>
+    <string name="card_result_title">Card mode</string>
     <string name="card_side_front">Front side</string>
     <string name="card_side_back">Back side</string>
+    <string name="card_status_done">Done</string>
+    <string name="card_status_needs_crop">Needs cropping</string>
+    <string name="card_status_skipped">Skipped · tap to add</string>
+    <string name="card_sheet_caption">A4 · actual size 85.6 × 54 mm</string>
+    <string name="card_auto_cropped_note">cropped automatically, true to size</string>
+    <string name="card_layout_label">Layout</string>
+    <string name="card_layout_stacked">Top-bottom</string>
+    <string name="card_layout_side_by_side">Side by side</string>
+    <string name="card_privacy_note">Card data is stored only on this phone and never sent anywhere.</string>
+    <string name="card_cvv_tip">Cover the CVV number before sharing.</string>
+    <string name="card_redo_side">Redo side</string>
+    <string name="card_continue_save">Continue to save</string>
+    <string name="card_redo_title">Redo which side?</string>
+    <string name="card_side_rescan">Scan again</string>
+    <string name="card_side_adjust_crop">Adjust crop</string>
+    <string name="card_add_back">Scan back side</string>
+    <string name="card_crop_title">Adjust crop</string>
+    <string name="card_crop_hint">Drag the frame or its corners. It always keeps the card shape.</string>
+    <string name="card_crop_needed_hint">The card edges weren’t detected precisely. Fit the frame to the card.</string>
+    <string name="card_crop_rotate">Rotate frame</string>
 
     <!-- Editor -->
     <string name="editor_title_hint">Tap the title to rename</string>

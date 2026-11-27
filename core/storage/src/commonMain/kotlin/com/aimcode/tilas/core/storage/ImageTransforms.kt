@@ -1,5 +1,6 @@
 package com.aimcode.tilas.core.storage
 
+import com.aimcode.tilas.core.common.card.IdCard
 import com.aimcode.tilas.core.model.CropQuad
 import com.aimcode.tilas.core.model.PointF
 import kotlin.math.hypot
@@ -7,7 +8,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Rasio kartu ID-1 (ISO/IEC 7810): 85,6 × 54 mm. */
-public const val ID1_ASPECT_RATIO: Float = 85.6f / 54f
+public const val ID1_ASPECT_RATIO: Float = IdCard.ASPECT_RATIO
 
 /** Rotasi dan koreksi perspektif, Kotlin murni dengan bilinear sampling (SPEC §7.4). */
 public object ImageTransforms {
@@ -37,15 +38,16 @@ public object ImageTransforms {
     /**
      * Potong area [quad] (koordinat relatif 0..1) dan luruskan menjadi persegi panjang.
      * Ukuran hasil mengikuti panjang sisi quad; [lockAspect] (mis. [ID1_ASPECT_RATIO]) memaksa rasio lebar/tinggi
-     * sesuai orientasi quad. Sisi panjang dibatasi [maxLongSide].
+     * sesuai orientasi quad. Sisi panjang dibatasi [maxLongSide]. [exactSize] memaksa ukuran hasil (mis. kartu 1012 × 638).
      */
     public fun warpPerspective(
         image: RgbaImage,
         quad: CropQuad,
         maxLongSide: Int = ImageCodec.PROCESS_LONG_SIDE,
         lockAspect: Float? = null,
+        exactSize: ImageSize? = null,
     ): RgbaImage {
-        val size = outputSize(quad, image.width, image.height, maxLongSide, lockAspect)
+        val size = exactSize ?: outputSize(quad, image.width, image.height, maxLongSide, lockAspect)
         val outW = size.width
         val outH = size.height
         val map = Homography.unitSquareTo(

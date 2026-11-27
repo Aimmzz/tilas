@@ -4,6 +4,7 @@ import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.Result
 import com.aimcode.tilas.core.domain.repository.DocumentRepository
 import com.aimcode.tilas.core.domain.repository.PageRepository
+import com.aimcode.tilas.core.domain.usecase.card.AutoCropCardPagesUseCase
 import com.aimcode.tilas.core.domain.usecase.document.GenerateDefaultTitleUseCase
 import com.aimcode.tilas.core.model.AppLanguage
 import com.aimcode.tilas.core.model.CardType
@@ -26,11 +27,13 @@ public data class ScanImport(
 /**
  * Buat dokumen dengan judul default lalu salin semua halaman ke storage app.
  * Kalau penyalinan gagal, dokumen yang baru dibuat dihapus lagi sehingga tidak ada dokumen kosong.
+ * Kartu: setiap sisi di-crop otomatis ke ID-1 kalau rasionya dalam toleransi (SPEC §7.6).
  */
 public class CreateDocumentFromScanUseCase(
     private val documents: DocumentRepository,
     private val pages: PageRepository,
     private val generateTitle: GenerateDefaultTitleUseCase,
+    private val autoCropCard: AutoCropCardPagesUseCase,
 ) {
     public suspend operator fun invoke(request: ScanImport): Result<Document, AppError> {
         if (request.sourceUris.isEmpty()) return Result.Failure(AppError.ScanCancelled)
@@ -45,9 +48,10 @@ public class CreateDocumentFromScanUseCase(
             is Result.Failure -> return result
         }
         return when (val imported = pages.importPages(document.id, request.sourceUris)) {
-            is Result.Success -> Result.Success(
-                document.copy(pageCount = imported.data.size, coverThumbPath = imported.data.firstOrNull()?.thumbPath),
-            )
+            is Result.Success -> {
+                val created = if (request.type == DocumentType.CARD) autoCropCard(imported.data) else imported.data
+                Result.Success(document.copy(pageCount = created.size, coverThumbPath = created.firstOrNull()?.thumbPath))
+            }
             is Result.Failure -> {
                 documents.deleteDocument(document.id)
                 imported

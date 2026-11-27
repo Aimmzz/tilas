@@ -4,6 +4,9 @@ import okio.Buffer
 import okio.BufferedSink
 import kotlin.math.roundToLong
 
+/** Satu JPEG dan posisinya di halaman (point PDF, asal kiri bawah). */
+public class PlacedJpeg(public val jpeg: ByteArray, public val placement: RectPt)
+
 /**
  * Penulis PDF 1.4 minimal yang menanam JPEG apa adanya (`/DCTDecode`). Ukuran file ≈ total byte JPEG, jadi
  * preset kompresi benar-benar berlaku (`android.graphics.pdf.PdfDocument` menyimpan bitmap tanpa kompresi JPEG,
@@ -25,35 +28,49 @@ public class PdfWriter(private val sink: BufferedSink) {
 
     /** Tambah satu halaman berukuran [page] dengan [jpeg] digambar di [placement]. */
     public fun addJpegPage(page: SizePt, jpeg: ByteArray, placement: RectPt) {
+        addJpegPage(page, listOf(PlacedJpeg(jpeg, placement)))
+    }
+
+    /**
+     * Tambah satu halaman berisi beberapa JPEG (mis. lembar kartu depan + belakang). Koordinat [PlacedJpeg.placement]
+     * memakai sistem PDF: titik asal di kiri bawah halaman.
+     */
+    public fun addJpegPage(page: SizePt, images: List<PlacedJpeg>) {
         check(!finished) { "PDF already finished" }
-        val info = JpegInfo.read(jpeg)
-        val imageId = nextId++
+        require(images.isNotEmpty()) { "Page needs at least one image" }
+        val imageIds = images.map { image ->
+            val info = JpegInfo.read(image.jpeg)
+            val imageId = nextId++
+            val decode = if (info.components == CMYK_COMPONENTS) " /Decode [1 0 1 0 1 0 1 0]" else ""
+            writeObject(imageId) {
+                writeUtf8(
+                    "<< /Type /XObject /Subtype /Image /Width ${info.width} /Height ${info.height} " +
+                        "/ColorSpace /${colorSpace(info.components)} /BitsPerComponent 8 /Filter /DCTDecode$decode " +
+                        "/Length ${image.jpeg.size} >>\nstream\n",
+                )
+                write(image.jpeg)
+                writeUtf8("\nendstream")
+            }
+            imageId
+        }
         val contentId = nextId++
         val pageId = nextId++
 
-        val decode = if (info.components == CMYK_COMPONENTS) " /Decode [1 0 1 0 1 0 1 0]" else ""
-        writeObject(imageId) {
-            writeUtf8(
-                "<< /Type /XObject /Subtype /Image /Width ${info.width} /Height ${info.height} " +
-                    "/ColorSpace /${colorSpace(info.components)} /BitsPerComponent 8 /Filter /DCTDecode$decode " +
-                    "/Length ${jpeg.size} >>\nstream\n",
-            )
-            write(jpeg)
-            writeUtf8("\nendstream")
-        }
-
-        val content = "q\n${num(placement.width)} 0 0 ${num(placement.height)} ${num(placement.x)} ${num(placement.y)} cm\n" +
-            "/Im0 Do\nQ\n"
+        val content = images.mapIndexed { index, image ->
+            val p = image.placement
+            "q\n${num(p.width)} 0 0 ${num(p.height)} ${num(p.x)} ${num(p.y)} cm\n/Im$index Do\nQ\n"
+        }.joinToString("")
         writeObject(contentId) {
             writeUtf8("<< /Length ${content.encodeToByteArray().size} >>\nstream\n")
             writeUtf8(content)
             writeUtf8("endstream")
         }
 
+        val xObjects = imageIds.mapIndexed { index, id -> "/Im$index $id 0 R" }.joinToString(" ")
         writeObject(pageId) {
             writeUtf8(
                 "<< /Type /Page /Parent $PAGES_ID 0 R /MediaBox [0 0 ${num(page.width)} ${num(page.height)}] " +
-                    "/Resources << /XObject << /Im0 $imageId 0 R >> >> /Contents $contentId 0 R >>",
+                    "/Resources << /XObject << $xObjects >> >> /Contents $contentId 0 R >>",
             )
         }
         pageIds += pageId

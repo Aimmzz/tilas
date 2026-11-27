@@ -27,7 +27,8 @@ sealed interface ScanAction {
     data class Open(val folderId: String?) : ScanAction
 
     /** Tambah halaman ke dokumen yang sudah ada: scanner langsung dibuka tanpa sheet mode. */
-    data class AddPages(val documentId: String) : ScanAction
+    /** @param maxPages batas halaman scanner, `0` = tanpa batas (mis. `1` untuk sisi belakang kartu). */
+    data class AddPages(val documentId: String, val maxPages: Int = 0) : ScanAction
 
     /** Scan ulang satu halaman: scanner dibatasi 1 halaman, hasilnya menggantikan halaman itu. */
     data class RescanPage(val documentId: String, val pageId: String) : ScanAction

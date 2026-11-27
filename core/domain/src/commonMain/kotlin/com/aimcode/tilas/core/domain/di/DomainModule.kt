@@ -1,5 +1,7 @@
 package com.aimcode.tilas.core.domain.di
 
+import com.aimcode.tilas.core.domain.usecase.card.AutoCropCardPagesUseCase
+import com.aimcode.tilas.core.domain.usecase.card.CropCardSideUseCase
 import com.aimcode.tilas.core.domain.usecase.document.DeleteDocumentUseCase
 import com.aimcode.tilas.core.domain.usecase.document.GenerateDefaultTitleUseCase
 import com.aimcode.tilas.core.domain.usecase.document.MoveDocumentUseCase
@@ -68,6 +70,8 @@ public val domainModule: Module = module {
     factoryOf(::CreateDocumentFromScanUseCase)
     factoryOf(::ObservePagesUseCase)
     factoryOf(::AddPagesUseCase)
+    factoryOf(::AutoCropCardPagesUseCase)
+    factoryOf(::CropCardSideUseCase)
     factoryOf(::ReplacePageUseCase)
     factoryOf(::RotatePageUseCase)
     factoryOf(::SetPageFilterUseCase)

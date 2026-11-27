@@ -230,12 +230,29 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - **Rilis:** `zipalign -c -P 16` lulus, tidak ada `.so` baru (tetap 12 file).
 
 ## M7 — Mode kartu
-- [ ] Auto-crop rasio ID-1 (toleransi ±12%) + unit test
-- [ ] Crop manual dengan rasio terkunci kalau di luar toleransi
-- [ ] Layar hasil: status sisi, pratinjau A4, tata letak atas-bawah/berdampingan, info privasi, tip CVV untuk debit/kredit
-- [ ] Lembar cetak ukuran asli (SPEC §7.6), lewati sisi belakang
-- Uji manual: cetak, lalu ukur dengan penggaris (85,6 × 54 mm)
+- [x] Auto-crop rasio ID-1 (toleransi ±12%) + unit test
+- [x] Crop manual dengan rasio terkunci kalau di luar toleransi
+- [x] Layar hasil: status sisi, pratinjau A4, tata letak atas-bawah/berdampingan, info privasi, tip CVV untuk debit/kredit
+- [x] Lembar cetak ukuran asli (SPEC §7.6), lewati sisi belakang
+- Uji manual: cetak, lalu ukur dengan penggaris (85,6 × 54 mm) (**belum**, menunggu perangkat; digabung dengan uji manual M6)
 - Catatan:
+  - **Geometri murni di `core:common/card`:** `IdCard` (rasio, toleransi, auto-crop tengah, ukuran 1012 × 638) dan `CardSheetLayout` (posisi kartu di A4 dalam point, asal kiri atas). Dipakai bersama oleh domain, data, dan UI pratinjau.
+  - **Auto-crop:** `AutoCropCardPagesUseCase` dipanggil setelah scan dokumen kartu baru, tambah sisi, dan scan ulang sisi. Halaman di luar toleransi dibiarkan `crop == null` = "perlu dipotong", lalu layar hasil membuka crop manual otomatis (sekali per halaman).
+  - **Crop manual:** bingkai persegi panjang tegak dengan rasio terkunci (geser, ubah ukuran dari sudut lewat proyeksi diagonal, tombol "Putar bingkai" untuk kartu vertikal). Bukan quad bebas, karena hasil ML Kit sudah dikoreksi perspektif. `CropCardSideUseCase` menyimpan bingkai seluas gambar apa adanya (tidak di-`null`-kan seperti crop dokumen).
+  - **Render kartu:** `_proc` kartu selalu tepat 1012 × 638 (vertikal 638 × 1012), termasuk diperbesar (`warpPerspective(exactSize)`).
+  - **Lembar cetak dan export (disetujui user, SPEC §7.6 diubah):**
+    - Sheet Export kartu menampilkan pilihan tata letak sebagai ganti kertas; kartu selalu A4.
+    - PDF = satu halaman dengan satu JPEG per kartu (`PdfWriter.addJpegPage(page, List<PlacedJpeg>)`).
+    - JPG/PNG = satu gambar lembar A4 (`ImageCodec.renderCardSheet`), bukan satu file per sisi.
+    - Watermark per kartu, relatif ke lebar kartu (acuan 595 pt), supaya tetap terbaca di kartu kecil.
+    - Perkiraan ukuran kartu dihitung dengan render sungguhan per preset (paling banyak 2 kartu).
+  - **Lewati sisi belakang:** tile belakang "Dilewati · ketuk untuk tambah" membuka scanner dengan batas 1 halaman (`ScanAction.AddPages(maxPages = 1)`, disimpan di `SavedStateHandle`).
+  - **Disederhanakan dari mockup:** baris chip jenis kartu di layar hasil tidak dibuat (jenis sudah dipilih di sheet scan).
+  - Designsystem baru: `CardSideStatus`, `PaperSheetPreview`, `TilasNotice`, `CardCropOverlay`; ikon `Lock` dan `Info`.
+  - iOS: `IosImageCodec.renderCardSheet` masih stub, semua target iOS terkompilasi.
+  - Library baru: tidak ada.
+  - **Test (host):** total 177 lulus. Baru: `IdCardTest` 8, `CardFrameGeometryTest` 6, `CardResultViewModelTest` 6, auto-crop di `CreateDocumentFromScanUseCaseTest` 3, `ImageTransforms` exact size 1, `PdfWriter` banyak gambar 1, `ExportViewModelTest` kartu 2, scan sisi belakang 1.
+  - **Rilis:** `zipalign -c -P 16` lulus, tidak ada `.so` baru (tetap 12 file). Release 7,8 MB.
 
 ## M8 — Polesan & rilis
 - [ ] Aksesibilitas: contentDescription, target 48 dp, font scale 200%, TalkBack di alur utama
