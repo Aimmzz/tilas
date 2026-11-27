@@ -49,6 +49,31 @@ public object TilasIcons {
         lineIcon("More", 3.6f, "M12 5h.01", "M12 12h.01", "M12 19h.01")
     }
 
+    public val Plus: ImageVector by lazy {
+        lineIcon("Plus", 2.4f, "M12 5v14M5 12h14")
+    }
+    public val Edit: ImageVector by lazy {
+        lineIcon("Edit", 2.2f, "M4 20h4L19 9l-4-4L4 16z", "M13.5 6.5l4 4")
+    }
+    public val Trash: ImageVector by lazy {
+        lineIcon("Trash", 2.2f, "M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13", "M10 11v6M14 11v6")
+    }
+    public val FolderMove: ImageVector by lazy {
+        lineIcon("FolderMove", 2.2f, "M3 6h6l2 2h10v11H3z", "M9 13.5h7", "M13 10.5l3 3-3 3")
+    }
+    public val Palette: ImageVector by lazy {
+        lineIcon(
+            "Palette", 2.2f,
+            "M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.4-.7-2.3 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z",
+            circle(7.5f, 11f, 1.1f),
+            circle(10.5f, 7.5f, 1.1f),
+            circle(15f, 7.5f, 1.1f),
+        )
+    }
+    public val Sort: ImageVector by lazy {
+        lineIcon("Sort", 2.2f, "M7 4v16M3.5 16.5L7 20l3.5-3.5", "M13 6h8M13 11h6M13 16h4")
+    }
+
     private fun circle(cx: Float, cy: Float, r: Float): String =
         "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"
 

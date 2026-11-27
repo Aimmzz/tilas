@@ -10,6 +10,8 @@ data class SettingsUiState(
     val dynamicColor: Boolean = false,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val systemLanguage: AppLanguage = AppLanguage.ENGLISH,
+    /** Contoh judul dokumen baru saat ini, mis. "Scan 26 Nov 2026 16.33". */
+    val fileNameExample: String = "",
     val defaultPaper: PaperSize = PaperSize.A4,
     val defaultQuality: Quality = Quality.MEDIUM,
     val appVersion: String = "",

@@ -30,7 +30,7 @@ import com.aimcode.tilas.core.designsystem.theme.TilasShapeTokens
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.home_search_placeholder
-import com.aimcode.tilas.core.i18n.settings_filename_example
+import com.aimcode.tilas.core.i18n.home_title
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -112,7 +112,7 @@ private fun TextFieldSample() {
             modifier = Modifier.fillMaxWidth(),
         )
         TilasTextField(
-            value = stringResource(Res.string.settings_filename_example),
+            value = stringResource(Res.string.home_title),
             onValueChange = {},
             modifier = Modifier.fillMaxWidth(),
         )

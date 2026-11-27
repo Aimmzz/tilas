@@ -15,6 +15,7 @@ import com.aimcode.tilas.core.i18n.LocaleController
 import com.aimcode.tilas.core.model.AppLanguage
 import com.aimcode.tilas.core.model.PaperSize
 import com.aimcode.tilas.core.model.Quality
+import com.aimcode.tilas.core.model.SortOrder
 import com.aimcode.tilas.core.model.ThemeMode
 import com.aimcode.tilas.core.model.UserSettings
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,9 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
@@ -52,6 +56,9 @@ class SettingsViewModelTest {
         setDefaultQuality = SetDefaultQualityUseCase(repository),
         localeController = localeController,
         appInfo = AppInfo(versionName = "1.2.3"),
+        clock = object : Clock {
+            override fun now(): Instant = Instant.parse("2026-05-03T00:05:00Z")
+        },
     )
 
     @Test
@@ -110,6 +117,20 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun fileNameExampleFollowsResolvedLanguage() = runTest {
+        val vm = viewModel()
+        vm.state.test {
+            // SYSTEM → bahasa HP (fake: Indonesia). Bulan Mei di zona waktu mana pun.
+            val system = awaitItem().fileNameExample
+            assertTrue(system.startsWith("Scan ") && system.contains(" Mei 2026 "), system)
+            vm.onAction(SettingsAction.SelectLanguage(AppLanguage.ENGLISH))
+            val english = awaitItem().fileNameExample
+            assertTrue(english.contains(" May 2026 "), english)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun selectingCurrentLanguageDoesNothing() = runTest {
         viewModel().onAction(SettingsAction.SelectLanguage(AppLanguage.SYSTEM))
         assertEquals(emptyList(), localeController.applied)
@@ -155,6 +176,7 @@ private class FakeSettingsRepository : SettingsRepository {
     override suspend fun setAppLanguage(language: AppLanguage) = write { it.copy(appLanguage = language) }
     override suspend fun setDefaultPaper(paper: PaperSize) = write { it.copy(defaultPaper = paper) }
     override suspend fun setDefaultQuality(quality: Quality) = write { it.copy(defaultQuality = quality) }
+    override suspend fun setSortOrder(order: SortOrder) = write { it.copy(sortOrder = order) }
 }
 
 private class FakeLocaleController : LocaleController {

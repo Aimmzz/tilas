@@ -46,7 +46,6 @@ import com.aimcode.tilas.core.i18n.settings_dynamic_color
 import com.aimcode.tilas.core.i18n.settings_dynamic_color_off
 import com.aimcode.tilas.core.i18n.settings_dynamic_color_on
 import com.aimcode.tilas.core.i18n.settings_filename
-import com.aimcode.tilas.core.i18n.settings_filename_example
 import com.aimcode.tilas.core.i18n.settings_language_current
 import com.aimcode.tilas.core.i18n.settings_language_english_sub
 import com.aimcode.tilas.core.i18n.settings_language_indonesian_sub
@@ -205,7 +204,7 @@ private fun DocumentsCard(state: SettingsUiState, onAction: (SettingsAction) -> 
         // Hanya info: format nama file otomatis (FileNameFormatter, M2).
         TilasValueRow(
             label = stringResource(Res.string.settings_filename),
-            value = stringResource(Res.string.settings_filename_example),
+            value = state.fileNameExample,
         )
     }
 }
@@ -267,7 +266,11 @@ private fun LicensesDialog(loadText: suspend () -> String, onDismiss: () -> Unit
     }
 }
 
-private val PreviewState = SettingsUiState(appVersion = "0.1.0", systemLanguage = AppLanguage.INDONESIAN)
+private val PreviewState = SettingsUiState(
+    appVersion = "0.1.0",
+    systemLanguage = AppLanguage.INDONESIAN,
+    fileNameExample = "Scan 26 Nov 2026 16.33",
+)
 
 @Preview
 @Composable

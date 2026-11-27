@@ -45,6 +45,9 @@ public interface DocumentDao {
     )
     public fun observeById(id: String): Flow<DocumentWithMeta?>
 
+    @Query("SELECT COUNT(*) FROM documents")
+    public fun observeCount(): Flow<Int>
+
     @Query("SELECT * FROM documents WHERE id = :id")
     public suspend fun getById(id: String): DocumentEntity?
 

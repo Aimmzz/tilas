@@ -74,13 +74,47 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - Belum teruji: Room di build release (R8). Database baru benar-benar dipakai UI di M3, cek lagi di sana.
 
 ## M3 — Beranda & folder
-- [ ] Daftar dokumen (LazyColumn, key), kartu sesuai mockup, badge halaman, pill folder
-- [ ] Pencarian (debounce 250 ms), chip folder, urutkan
-- [ ] Aksi dokumen: ganti nama, pindah folder, hapus (konfirmasi)
-- [ ] Tab Folder: buat/ganti nama/ganti warna/hapus
-- [ ] Empty state
-- [ ] ViewModel test (search, filter)
+- [x] Daftar dokumen (LazyColumn, key), kartu sesuai mockup, badge halaman, pill folder
+- [x] Pencarian (debounce 250 ms), chip folder, urutkan
+- [x] Aksi dokumen: ganti nama, pindah folder, hapus (konfirmasi)
+- [x] Tab Folder: buat/ganti nama/ganti warna/hapus
+- [x] Empty state
+- [x] ViewModel test (search, filter)
 - Catatan:
+  - **Beranda** (`feature:documents/home`):
+    - Header logo + tombol Pengaturan, judul berstabilo, subjudul jumlah dokumen (plural).
+    - Pencarian dengan debounce 250 ms; mengosongkan kolom langsung berlaku.
+    - Chip "Semua · N", chip folder, dan "+ Folder". Folder baru dari Beranda langsung terpilih.
+    - Urutan Terbaru / Nama A–Z disimpan ke DataStore (`sort_order`).
+    - Meta kartu "N halaman · 26 Nov 2026". Ukuran file dan format ("PDF · 1,2 MB") baru tersedia setelah export di M6.
+  - **Aksi dokumen:** bottom sheet Ganti nama / Pindah folder / Hapus. Judul dibersihkan dengan `FileNameFormatter.sanitize`; judul kosong ditolak.
+    - Bagikan & Export menyusul di M6.
+    - Ketuk kartu untuk membuka Editor menyusul di M5.
+    - FAB Scan dan tombol Scan di empty state menyusul di M4, supaya tidak ada tombol mati.
+  - **Tab Folder:** daftar dengan jumlah dokumen, buat (nama + warna), ganti nama, ganti warna, hapus dengan konfirmasi (dokumen pindah ke "Tanpa folder").
+    - Ketuk folder membuka Beranda dengan filter folder itu (diteruskan lewat `TilasNavHost`).
+    - Kalau folder terpilih dihapus, filter kembali ke "Semua".
+  - **Domain:**
+    - Use case baru: `ObserveDocuments`, `ObserveDocumentCount`, `RenameDocument`, `MoveDocument`, `DeleteDocument`, `ObserveFolders`, `CreateFolder`, `RenameFolder`, `SetFolderColor`, `DeleteFolder`, `SetSortOrder`.
+    - `FolderNameRules`: nama dipangkas, tidak boleh kosong, maksimal 40 karakter.
+  - **Designsystem:**
+    - Komponen baru: `TilasActionRow`, `FolderPill`, `FolderSwatch`, `FolderColorPicker`, `TilasLogo`.
+    - Ikon baru: Plus, Edit, Trash, FolderMove, Palette, Sort.
+    - `TilasDialog` mendapat `confirmEnabled`.
+  - **Perbaikan `TilasBottomSheet` (M1):** border digambar di dalam konten karena modifier `ModalBottomSheet` tidak ikut bergeser bersama sheet (sebelumnya muncul kotak di atas layar). Parameter `sheetState` (API experimental) tidak lagi diekspos.
+  - **i18n:**
+    - Plural `home_doc_count`, `home_page_count`, `folders_doc_count`.
+    - `string-array month_short`, dipakai oleh `shortDate()` di `core:i18n`.
+    - `common_delete`.
+    - `home_subtitle_local` dan `settings_filename_example` dihapus.
+  - **Pengaturan:** contoh nama file sekarang dihitung `FileNameFormatter` dari jam sekarang dan bahasa app (janji M1).
+  - **Debug saja:** `androidApp/src/debug/DebugTools` mengisi data contoh kalau ada file penanda (`adb shell run-as com.aimcode.tilas touch files/seed_demo`). Build release memakai versi kosong.
+  - Test: 57 unit total. Baru di M3: `HomeViewModelTest` 13 (debounce 250 ms, cari nama folder, filter + reset, urutan, ganti nama, pindah, hapus, buat folder, error), `FoldersViewModelTest` 3, `FolderNameRulesTest` 2, contoh nama file di Settings 1.
+  - Diuji di emulator (API 36), debug dan release R8:
+    - Cari lewat nama folder, pindah folder, buka folder dari tab Folder, hapus folder, buat folder di release.
+    - Tampilan ID + gelap.
+    - Room di build release kini terbukti jalan, menutup catatan M2.
+  - Gate 16 KB tetap lolos (tidak ada `.so` baru). Release 7,2 MB.
 
 ## M4 — Scan
 - [ ] `core:scanner`: API umum, actual Android (ML Kit, `SCANNER_MODE_BASE`, JPEG), stub iOS

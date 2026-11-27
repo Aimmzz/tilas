@@ -1,6 +1,7 @@
 package com.aimcode.tilas.core.i18n
 
 import com.aimcode.tilas.core.model.AppLanguage
+import com.aimcode.tilas.core.model.FolderColor
 import com.aimcode.tilas.core.model.PaperSize
 import com.aimcode.tilas.core.model.Quality
 import org.jetbrains.compose.resources.StringResource
@@ -27,4 +28,12 @@ public val AppLanguage.nameRes: StringResource?
         AppLanguage.SYSTEM -> null
         AppLanguage.INDONESIAN -> Res.string.language_name_indonesian
         AppLanguage.ENGLISH -> Res.string.language_name_english
+    }
+
+public val FolderColor.labelRes: StringResource
+    get() = when (this) {
+        FolderColor.PRIMARY -> Res.string.folder_color_primary
+        FolderColor.SECONDARY -> Res.string.folder_color_secondary
+        FolderColor.TERTIARY -> Res.string.folder_color_tertiary
+        FolderColor.EMERALD -> Res.string.folder_color_emerald
     }

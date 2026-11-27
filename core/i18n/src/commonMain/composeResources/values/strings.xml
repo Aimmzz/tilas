@@ -11,6 +11,7 @@
     <string name="common_more_options">More options</string>
     <string name="common_search">Search</string>
     <string name="common_scan">Scan</string>
+    <string name="common_delete">Delete</string>
     <string name="common_save">Save</string>
     <string name="common_error_generic">Something went wrong. Please try again.</string>
 
@@ -19,18 +20,66 @@
     <string name="nav_folders">Folders</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- Home (placeholder until M3) -->
+    <!-- Home -->
     <string name="home_title">Your documents</string>
     <string name="home_title_highlight">documents</string>
-    <string name="home_subtitle_local">Saved on this phone</string>
+    <plurals name="home_doc_count">
+        <item quantity="one">%1$d document · saved on this phone</item>
+        <item quantity="other">%1$d documents · saved on this phone</item>
+    </plurals>
     <string name="home_empty_title">Nothing here yet</string>
     <string name="home_empty_note">No documents yet. Let's scan the first one!</string>
+    <string name="home_no_results_title">No matches</string>
+    <string name="home_no_results_note">Try another word or folder</string>
     <string name="home_search_placeholder">Search title or folder</string>
+    <string name="home_filter_all">All · %1$d</string>
+    <string name="home_section_recent">Recent</string>
+    <string name="home_section_name">Name A–Z</string>
+    <string name="home_sort_date">Sort: date</string>
+    <string name="home_sort_name">Sort: name</string>
+    <plurals name="home_page_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="home_doc_meta">%1$s · %2$s</string>
+    <string name="home_document_options">Document options for %1$s</string>
 
-    <!-- Folders (placeholder until M3) -->
+    <!-- Document actions -->
+    <string name="doc_action_rename">Rename</string>
+    <string name="doc_action_move">Move to folder</string>
+    <string name="doc_action_delete">Delete</string>
+    <string name="doc_rename_title">Rename document</string>
+    <string name="doc_rename_hint">Document name</string>
+    <string name="doc_move_title">Move to folder</string>
+    <string name="doc_delete_title">Delete document?</string>
+    <string name="doc_delete_message">“%1$s” and all its pages will be deleted from this phone. This can’t be undone.</string>
+
+    <!-- Folders -->
     <string name="folders_title">Folders</string>
     <string name="folders_empty_title">No folders yet</string>
     <string name="folders_empty_note">Group your scans here</string>
+    <plurals name="folders_doc_count">
+        <item quantity="one">%1$d document</item>
+        <item quantity="other">%1$d documents</item>
+    </plurals>
+    <string name="folder_none">No folder</string>
+    <string name="folder_new">New folder</string>
+    <string name="folder_add_chip">Folder</string>
+    <string name="folder_name_hint">Folder name</string>
+    <string name="folder_color">Color</string>
+    <string name="folder_create">Create</string>
+    <string name="folder_options">Folder options for %1$s</string>
+    <string name="folder_action_rename">Rename</string>
+    <string name="folder_action_color">Change color</string>
+    <string name="folder_action_delete">Delete</string>
+    <string name="folder_rename_title">Rename folder</string>
+    <string name="folder_color_title">Folder color</string>
+    <string name="folder_delete_title">Delete folder?</string>
+    <string name="folder_delete_message">Folder “%1$s” will be deleted. Its documents stay and move to No folder.</string>
+    <string name="folder_color_primary">Blue</string>
+    <string name="folder_color_secondary">Yellow</string>
+    <string name="folder_color_tertiary">Coral</string>
+    <string name="folder_color_emerald">Green</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -50,7 +99,6 @@
     <string name="settings_default_paper">Paper size</string>
     <string name="settings_default_quality">File size</string>
     <string name="settings_filename">File name</string>
-    <string name="settings_filename_example">Scan 26 Nov 2026 16.33</string>
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_licenses">Open source licenses</string>
@@ -72,4 +120,20 @@
     <string name="quality_medium">Medium</string>
     <string name="quality_medium_recommended">Medium (recommended)</string>
     <string name="quality_original">Original</string>
+
+    <!-- Short month names for dates -->
+    <string-array name="month_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
 </resources>

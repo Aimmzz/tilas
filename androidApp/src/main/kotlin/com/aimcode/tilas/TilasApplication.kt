@@ -13,5 +13,6 @@ class TilasApplication : Application() {
             androidContext(this@TilasApplication)
             modules(module { single { AppInfo(versionName = BuildConfig.VERSION_NAME) } })
         }
+        DebugTools.onAppStart(this)
     }
 }

@@ -9,6 +9,7 @@ import com.aimcode.tilas.core.domain.repository.SettingsRepository
 import com.aimcode.tilas.core.model.AppLanguage
 import com.aimcode.tilas.core.model.PaperSize
 import com.aimcode.tilas.core.model.Quality
+import com.aimcode.tilas.core.model.SortOrder
 import com.aimcode.tilas.core.model.ThemeMode
 import com.aimcode.tilas.core.model.UserSettings
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,8 @@ internal class DataStoreSettingsRepository(
     override suspend fun setDefaultPaper(paper: PaperSize) = write { dataSource.setDefaultPaper(paper) }
 
     override suspend fun setDefaultQuality(quality: Quality) = write { dataSource.setDefaultQuality(quality) }
+
+    override suspend fun setSortOrder(order: SortOrder) = write { dataSource.setSortOrder(order) }
 
     private suspend fun write(block: suspend () -> Unit): Result<Unit, AppError> =
         withContext(dispatchers.io) { runCatchingApp { block() } }

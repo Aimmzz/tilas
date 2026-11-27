@@ -24,7 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Dialog bergaya kartu Tilas. Tombol konfirmasi saffron, tombol batal sekunder.
- * Kalau [confirmText] null, hanya tombol [dismissText] yang tampil.
+ * Kalau [confirmText] null, hanya tombol [dismissText] yang tampil. [confirmEnabled] = false mematikan tombol konfirmasi.
  */
 @Composable
 public fun TilasDialog(
@@ -34,10 +34,11 @@ public fun TilasDialog(
     modifier: Modifier = Modifier,
     confirmText: String? = null,
     onConfirm: () -> Unit = {},
+    confirmEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
-        TilasDialogContent(title, onDismissRequest, dismissText, modifier, confirmText, onConfirm, content)
+        TilasDialogContent(title, onDismissRequest, dismissText, modifier, confirmText, onConfirm, confirmEnabled, content)
     }
 }
 
@@ -49,6 +50,7 @@ private fun TilasDialogContent(
     modifier: Modifier,
     confirmText: String?,
     onConfirm: () -> Unit,
+    confirmEnabled: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     TilasCard(
@@ -64,7 +66,7 @@ private fun TilasDialogContent(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             TilasSecondaryButton(dismissText, onDismissRequest, Modifier.weight(1f))
             if (confirmText != null) {
-                TilasPrimaryButton(confirmText, onConfirm, Modifier.weight(1f))
+                TilasPrimaryButton(confirmText, onConfirm, Modifier.weight(1f), enabled = confirmEnabled)
             }
         }
     }
@@ -87,6 +89,7 @@ private fun DialogSample() {
         modifier = Modifier,
         confirmText = stringResource(Res.string.common_ok),
         onConfirm = {},
+        confirmEnabled = true,
     ) {
         Text(stringResource(Res.string.settings_licenses_fonts), style = MaterialTheme.typography.bodyMedium)
     }

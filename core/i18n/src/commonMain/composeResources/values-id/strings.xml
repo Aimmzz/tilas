@@ -11,6 +11,7 @@
     <string name="common_more_options">Opsi lainnya</string>
     <string name="common_search">Cari</string>
     <string name="common_scan">Scan</string>
+    <string name="common_delete">Hapus</string>
     <string name="common_save">Simpan</string>
     <string name="common_error_generic">Terjadi kesalahan. Coba lagi.</string>
 
@@ -19,18 +20,63 @@
     <string name="nav_folders">Folder</string>
     <string name="nav_settings">Pengaturan</string>
 
-    <!-- Beranda (placeholder sampai M3) -->
+    <!-- Beranda -->
     <string name="home_title">Dokumen kamu</string>
     <string name="home_title_highlight">Dokumen</string>
-    <string name="home_subtitle_local">Tersimpan di HP ini</string>
+    <plurals name="home_doc_count">
+        <item quantity="other">%1$d dokumen · tersimpan di HP ini</item>
+    </plurals>
     <string name="home_empty_title">Masih kosong</string>
     <string name="home_empty_note">Belum ada dokumen. Yuk scan yang pertama!</string>
+    <string name="home_no_results_title">Tidak ditemukan</string>
+    <string name="home_no_results_note">Coba kata atau folder lain</string>
     <string name="home_search_placeholder">Cari judul atau folder</string>
+    <string name="home_filter_all">Semua · %1$d</string>
+    <string name="home_section_recent">Terbaru</string>
+    <string name="home_section_name">Nama A–Z</string>
+    <string name="home_sort_date">Urutkan: tanggal</string>
+    <string name="home_sort_name">Urutkan: nama</string>
+    <plurals name="home_page_count">
+        <item quantity="other">%1$d halaman</item>
+    </plurals>
+    <string name="home_doc_meta">%1$s · %2$s</string>
+    <string name="home_document_options">Opsi dokumen %1$s</string>
 
-    <!-- Folder (placeholder sampai M3) -->
+    <!-- Aksi dokumen -->
+    <string name="doc_action_rename">Ganti nama</string>
+    <string name="doc_action_move">Pindah folder</string>
+    <string name="doc_action_delete">Hapus</string>
+    <string name="doc_rename_title">Ganti nama dokumen</string>
+    <string name="doc_rename_hint">Nama dokumen</string>
+    <string name="doc_move_title">Pindah ke folder</string>
+    <string name="doc_delete_title">Hapus dokumen?</string>
+    <string name="doc_delete_message">“%1$s” beserta semua halamannya akan dihapus dari HP ini. Tidak bisa dibatalkan.</string>
+
+    <!-- Folder -->
     <string name="folders_title">Folder</string>
     <string name="folders_empty_title">Belum ada folder</string>
     <string name="folders_empty_note">Kelompokkan hasil scan di sini</string>
+    <plurals name="folders_doc_count">
+        <item quantity="other">%1$d dokumen</item>
+    </plurals>
+    <string name="folder_none">Tanpa folder</string>
+    <string name="folder_new">Folder baru</string>
+    <string name="folder_add_chip">Folder</string>
+    <string name="folder_name_hint">Nama folder</string>
+    <string name="folder_color">Warna</string>
+    <string name="folder_create">Buat</string>
+    <string name="folder_options">Opsi folder %1$s</string>
+    <string name="folder_action_rename">Ganti nama</string>
+    <string name="folder_action_color">Ganti warna</string>
+    <string name="folder_action_delete">Hapus</string>
+    <string name="folder_rename_title">Ganti nama folder</string>
+    <string name="folder_color_title">Warna folder</string>
+    <string name="folder_delete_title">Hapus folder?</string>
+    <string name="folder_delete_message">Folder “%1$s” dihapus. Dokumen di dalamnya tetap ada dan pindah ke Tanpa folder.</string>
+    <string name="folder_color_primary">Biru</string>
+    <string name="folder_color_secondary">Kuning</string>
+    <string name="folder_color_tertiary">Koral</string>
+    <string name="folder_color_emerald">Hijau</string>
 
     <!-- Pengaturan -->
     <string name="settings_title">Pengaturan</string>
@@ -50,7 +96,6 @@
     <string name="settings_default_paper">Ukuran kertas</string>
     <string name="settings_default_quality">Ukuran file</string>
     <string name="settings_filename">Nama file</string>
-    <string name="settings_filename_example">Scan 26 Nov 2026 16.33</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_version">Versi</string>
     <string name="settings_licenses">Lisensi open source</string>
@@ -72,4 +117,20 @@
     <string name="quality_medium">Sedang</string>
     <string name="quality_medium_recommended">Sedang (disarankan)</string>
     <string name="quality_original">Asli</string>
+
+    <!-- Singkatan bulan untuk tanggal -->
+    <string-array name="month_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>Mei</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Agu</item>
+        <item>Sep</item>
+        <item>Okt</item>
+        <item>Nov</item>
+        <item>Des</item>
+    </string-array>
 </resources>

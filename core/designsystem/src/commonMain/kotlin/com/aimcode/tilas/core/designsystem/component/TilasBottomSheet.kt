@@ -1,7 +1,6 @@
 package com.aimcode.tilas.core.designsystem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,13 +10,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
@@ -40,24 +46,47 @@ public fun TilasBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val tokens = TilasTheme.tokens
     val shape = TilasShapeTokens.SheetTop
+    // Garis tepi digambar di dalam konten: modifier milik ModalBottomSheet tidak ikut bergeser bersama sheet,
+    // jadi border di sana muncul di posisi yang salah.
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier.border(tokens.borderThick, tokens.outlineStrong, shape),
+        modifier = modifier,
         sheetState = sheetState,
         shape = shape,
         containerColor = MaterialTheme.colorScheme.background,
         contentColor = tokens.ink,
         tonalElevation = 0.dp,
-        dragHandle = { SheetHandle() },
+        dragHandle = null,
     ) {
-        SheetContent(title = title, content = content)
+        Column(
+            modifier = Modifier.fillMaxWidth().sheetOutline(shape, tokens.borderThick, tokens.outlineStrong),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            SheetHandle()
+            SheetContent(title = title, content = content)
+        }
     }
 }
+
+/**
+ * Garis atas + sisi sheet. Bagian bawah outline digambar jauh di luar konten supaya terpotong oleh sheet:
+ * garis sisi menerus sampai tepi bawah layar dan tidak ada garis bawah.
+ */
+private fun Modifier.sheetOutline(shape: Shape, width: Dp, color: Color): Modifier = drawBehind {
+    val stroke = width.toPx()
+    val overflow = size.height + OUTLINE_OVERFLOW.toPx()
+    val outline = shape.createOutline(Size(size.width - stroke, overflow), layoutDirection, this)
+    translate(left = stroke / 2, top = stroke / 2) {
+        drawOutline(outline, color, style = Stroke(stroke))
+    }
+}
+
+private val OUTLINE_OVERFLOW = 200.dp
 
 @Composable
 private fun SheetHandle() {
@@ -102,7 +131,7 @@ private fun SheetSample() {
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.background)
-            .border(tokens.borderThick, tokens.outlineStrong, shape),
+            .sheetOutline(shape, tokens.borderThick, tokens.outlineStrong),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SheetHandle()

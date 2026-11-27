@@ -5,6 +5,7 @@ import com.aimcode.tilas.core.data.di.dataModule
 import com.aimcode.tilas.core.domain.di.domainModule
 import com.aimcode.tilas.core.domain.usecase.export.ClearTemporaryExportsUseCase
 import com.aimcode.tilas.core.i18n.di.i18nModule
+import com.aimcode.tilas.feature.documents.di.documentsModule
 import com.aimcode.tilas.feature.settings.di.settingsModule
 import com.aimcode.tilas.shared.AppViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +34,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}): KoinApplication = startKo
         domainModule,
         billingModule,
         i18nModule,
+        documentsModule,
         settingsModule,
         sharedModule,
     )

@@ -17,6 +17,9 @@ public interface DocumentRepository {
 
     public fun observeDocument(id: String): Flow<Document?>
 
+    /** Jumlah semua dokumen, tanpa filter. */
+    public fun observeDocumentCount(): Flow<Int>
+
     /** Semua judul yang sudah dipakai, untuk membuat judul unik. */
     public suspend fun getAllTitles(): Result<List<String>, AppError>
 

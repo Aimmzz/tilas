@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.AppInfo
+import com.aimcode.tilas.core.common.FileNameFormatter
 import com.aimcode.tilas.core.common.Result
 import com.aimcode.tilas.core.domain.usecase.settings.ObserveSettingsUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.SetAppLanguageUseCase
@@ -12,6 +13,7 @@ import com.aimcode.tilas.core.domain.usecase.settings.SetDefaultQualityUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.SetDynamicColorUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.SetThemeModeUseCase
 import com.aimcode.tilas.core.i18n.LocaleController
+import com.aimcode.tilas.core.model.AppLanguage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +23,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
 
 class SettingsViewModel(
     observeSettings: ObserveSettingsUseCase,
@@ -31,6 +35,7 @@ class SettingsViewModel(
     private val setDefaultQuality: SetDefaultQualityUseCase,
     private val localeController: LocaleController,
     appInfo: AppInfo,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<SettingsDialog?>(null)
@@ -51,6 +56,7 @@ class SettingsViewModel(
                 themeMode = settings.themeMode,
                 dynamicColor = settings.dynamicColor,
                 language = language,
+                fileNameExample = fileNameExample(language),
                 defaultPaper = settings.defaultPaper,
                 defaultQuality = settings.defaultQuality,
                 dialog = dialog,
@@ -87,6 +93,11 @@ class SettingsViewModel(
             // Dipanggil di main thread; Activity di-recreate oleh AppCompat.
             localeController.apply(action.language)
         }
+    }
+
+    private fun fileNameExample(language: AppLanguage): String {
+        val resolved = if (language == AppLanguage.SYSTEM) initial.systemLanguage else language
+        return FileNameFormatter.defaultTitle(clock.now(), TimeZone.currentSystemDefault(), resolved)
     }
 
     private fun save(block: suspend () -> Result<Unit, AppError>) {

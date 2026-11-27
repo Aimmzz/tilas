@@ -37,6 +37,8 @@ internal class RoomDocumentRepository(
     override fun observeDocument(id: String): Flow<Document?> =
         documentDao.observeById(id).map { it?.toModel(fileStore) }.flowOn(dispatchers.io)
 
+    override fun observeDocumentCount(): Flow<Int> = documentDao.observeCount().flowOn(dispatchers.io)
+
     override suspend fun getAllTitles(): Result<List<String>, AppError> = dispatchers.io { documentDao.getAllTitles() }
 
     override suspend fun createDocument(

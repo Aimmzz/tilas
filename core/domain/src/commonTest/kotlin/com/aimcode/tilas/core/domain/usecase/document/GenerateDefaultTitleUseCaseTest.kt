@@ -60,6 +60,7 @@ class GenerateDefaultTitleUseCaseTest {
 private class FakeDocumentRepository(private val titles: Result<List<String>, AppError>) : DocumentRepository {
     override fun observeDocuments(query: String, folderId: String?, sortOrder: SortOrder): Flow<List<Document>> = emptyFlow()
     override fun observeDocument(id: String): Flow<Document?> = emptyFlow()
+    override fun observeDocumentCount(): Flow<Int> = emptyFlow()
     override suspend fun getAllTitles(): Result<List<String>, AppError> = titles
     override suspend fun createDocument(
         title: String,

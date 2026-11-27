@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -22,8 +25,8 @@ import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.nav_documents
 import com.aimcode.tilas.core.i18n.nav_folders
 import com.aimcode.tilas.core.i18n.nav_settings
-import com.aimcode.tilas.feature.documents.placeholder.FoldersPlaceholderScreen
-import com.aimcode.tilas.feature.documents.placeholder.HomePlaceholderScreen
+import com.aimcode.tilas.feature.documents.folders.FoldersRoute as FoldersRouteScreen
+import com.aimcode.tilas.feature.documents.home.HomeRoute as HomeRouteScreen
 import com.aimcode.tilas.feature.settings.SettingsRoute as SettingsRouteScreen
 import org.jetbrains.compose.resources.stringResource
 import kotlin.reflect.KClass
@@ -42,6 +45,8 @@ internal fun TilasNavHost(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
+    // Folder yang dipilih dari tab Folder, diteruskan ke Beranda sebagai filter.
+    var folderRequest by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier,
@@ -61,8 +66,23 @@ internal fun TilasNavHost(
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         NavHost(navController = navController, startDestination = HomeRoute) {
-            composable<HomeRoute> { HomePlaceholderScreen(contentPadding = padding.withStatusBar()) }
-            composable<FoldersRoute> { FoldersPlaceholderScreen(contentPadding = padding.withStatusBar()) }
+            composable<HomeRoute> {
+                HomeRouteScreen(
+                    contentPadding = padding.withStatusBar(),
+                    onOpenSettings = { navController.navigateTopLevel(TopLevel.SETTINGS) },
+                    folderRequest = folderRequest,
+                    onFolderRequestHandled = { folderRequest = null },
+                )
+            }
+            composable<FoldersRoute> {
+                FoldersRouteScreen(
+                    contentPadding = padding.withStatusBar(),
+                    onOpenFolder = { folderId ->
+                        folderRequest = folderId
+                        navController.navigateTopLevel(TopLevel.DOCUMENTS)
+                    },
+                )
+            }
             composable<SettingsRoute> { SettingsRouteScreen(contentPadding = padding.withStatusBar()) }
         }
     }

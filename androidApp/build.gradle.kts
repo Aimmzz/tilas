@@ -37,4 +37,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
+
+    // Hanya untuk DebugSeeder (src/debug): isi data contoh tanpa scanner.
+    debugImplementation(projects.core.domain)
 }
