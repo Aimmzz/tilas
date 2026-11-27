@@ -53,13 +53,25 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - `androidx.core` 1.19.1 ditambahkan ke catalog (WindowCompat, LocaleListCompat).
 
 ## M2 — Data & penyimpanan
-- [ ] Room KMP (entity, DAO, migrasi kosong, schema export) + `BundledSQLiteDriver`
-- [ ] `FileStore` (path SPEC §6), pembersihan `cacheDir/exports` saat start, cek ruang kosong
-- [ ] Repository Folder/Document/Page + mapper
-- [ ] `FileNameFormatter` + unit test (ID/EN, duplikat)
-- [ ] `FeatureGate` + `AllFreeFeatureGate` terdaftar di Koin
-- [ ] Test DAO (reorder transaksi, cascade delete)
+- [x] Room KMP (entity, DAO, migrasi kosong, schema export) + `BundledSQLiteDriver`
+- [x] `FileStore` (path SPEC §6), pembersihan `cacheDir/exports` saat start, cek ruang kosong
+- [x] Repository Folder/Document/Page + mapper
+- [x] `FileNameFormatter` + unit test (ID/EN, duplikat)
+- [x] `FeatureGate` + `AllFreeFeatureGate` terdaftar di Koin
+- [x] Test DAO (reorder transaksi, cascade delete)
 - Catatan:
+  - **Model** (`core:model`): semua tipe SPEC §6 + `PointF`. Waktu pakai `kotlin.time.Instant`, ID `kotlin.uuid.Uuid` lewat `IdGenerator` (`core:common`, bisa diganti di test).
+  - **Room** 2.8.5 + sqlite-bundled 2.7.1: `TilasDatabase` v1, schema di `core/database/schemas/`, `TILAS_MIGRATIONS` masih kosong. DAO berupa interface; `PageDao.reorder` dan `deleteAndReindex` adalah `@Transaction`. Reorder menolak daftar ID yang tidak persis sama dengan halaman dokumen.
+  - Pencarian `LIKE ... ESCAPE ''` pada judul dan nama folder; `%` dan `_` di-escape (`escapeLike`). Urutan nama memakai `COLLATE NOCASE`.
+  - **Path halaman disimpan relatif terhadap `filesDir`** di database (sandbox iOS bisa pindah); model domain selalu memegang path absolut. Mapper ada di `core:data`, crop disimpan sebagai JSON (kotlinx-serialization). JSON rusak atau enum tak dikenal jatuh ke default, tidak crash.
+  - **FileStore** (`core:storage`, okio 3.18.2): layout SPEC §6, `ensureFreeSpace()` → `AppError.StorageFull` di bawah 50 MB (Android `StatFs`, iOS `NSFileSystemFreeSize`). iOS: files = Documents, cache = Caches.
+  - Pembersihan `cacheDir/exports` jalan **sekali per proses** dari `initKoin()` (bukan di ViewModel), supaya file yang sedang dibagikan tidak terhapus saat Activity dibuat ulang.
+  - Use case baru: `GenerateDefaultTitleUseCase` (bahasa yang sudah di-resolve dikirim pemanggil, zona waktu dibaca saat dipakai), `ReorderPagesUseCase`, `ClearTemporaryExportsUseCase`. Use case Beranda dan scan menyusul di M3 dan M4.
+  - **FeatureGate** di `core:billing` (`billingModule`), belum dipakai UI.
+  - Test: 25 unit (`FileNameFormatterTest` 12, `FileStoreTest` 5, `MappersTest` 4, `GenerateDefaultTitleUseCaseTest` 3, `AllFreeFeatureGateTest` 1) + 8 instrumented `TilasDatabaseTest` (`:core:database:connectedAndroidDeviceTest`, lolos di emulator API 36). Cascade lolos dengan driver bundled, jadi `PRAGMA foreign_keys` aktif.
+  - **16 KB**: `libsqliteJni.so` (baru dari sqlite-bundled) LOAD align 0x4000 di keempat ABI; zipalign `-P 16` lolos. Release 6,8 MB.
+  - Library test: androidx.test runner 1.7.0, ext-junit 1.3.0, okio-fakefilesystem 3.18.2.
+  - Belum teruji: Room di build release (R8). Database baru benar-benar dipakai UI di M3, cek lagi di sana.
 
 ## M3 — Beranda & folder
 - [ ] Daftar dokumen (LazyColumn, key), kartu sesuai mockup, badge halaman, pill folder
