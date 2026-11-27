@@ -8,15 +8,25 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
 ---
 
 ## M0 — Fondasi proyek
-- [ ] Buat proyek dengan struktur modul sesuai SPEC §4 (`androidApp`, `iosApp` kosong, `shared`, `core/*`, `feature/*`, `build-logic`)
-- [ ] `gradle/libs.versions.toml` dengan versi stabil terbaru (AGP 9.x, Kotlin, Compose MP, KSP ≥ 2.3.1, Room, Koin, Navigation, Lifecycle, DataStore, Coil 3, kotlinx-*)
-- [ ] Convention plugins: `tilas.kmp.library`, `tilas.kmp.compose`, `tilas.kmp.feature`, `tilas.kmp.room`, `tilas.android.application` (DSL AGP 9: `kotlin { android { ... } }`)
-- [ ] `androidApp`: applicationId `com.aimcode.tilas`, minSdk 26, targetSdk terbaru yang diwajibkan Play, `MainActivity : AppCompatActivity` memanggil `App()` dari `shared`
-- [ ] Target iOS (`iosArm64`, `iosSimulatorArm64`) dideklarasikan di semua modul KMP. Tidak perlu di-build sekarang, tapi `commonMain` tidak boleh memakai API Android
-- [ ] `packaging.jniLibs.useLegacyPackaging = false`, R8 aktif di release
-- [ ] Manifest: **tanpa** INTERNET/CAMERA. Tambahkan `WRITE_EXTERNAL_STORAGE maxSdkVersion=28`
-- [ ] Gate 16 KB: build release + `zipalign -c -P 16 -v 4` lolos
+- [x] Buat proyek dengan struktur modul sesuai SPEC §4 (`androidApp`, `iosApp` kosong, `shared`, `core/*`, `feature/*`, `build-logic`)
+- [x] `gradle/libs.versions.toml` dengan versi stabil terbaru (AGP 9.x, Kotlin, Compose MP, KSP ≥ 2.3.1, Room, Koin, Navigation, Lifecycle, DataStore, Coil 3, kotlinx-*)
+- [x] Convention plugins: `tilas.kmp.library`, `tilas.kmp.compose`, `tilas.kmp.feature`, `tilas.kmp.room`, `tilas.android.application` (DSL AGP 9: `kotlin { android { ... } }`)
+- [x] `androidApp`: applicationId `com.aimcode.tilas`, minSdk 26, targetSdk terbaru yang diwajibkan Play, `MainActivity : AppCompatActivity` memanggil `App()` dari `shared`
+- [x] Target iOS (`iosArm64`, `iosSimulatorArm64`) dideklarasikan di semua modul KMP. Tidak perlu di-build sekarang, tapi `commonMain` tidak boleh memakai API Android
+- [x] `packaging.jniLibs.useLegacyPackaging = false`, R8 aktif di release
+- [x] Manifest: **tanpa** INTERNET/CAMERA. Tambahkan `WRITE_EXTERNAL_STORAGE maxSdkVersion=28`
+- [x] Gate 16 KB: build release + `zipalign -c -P 16 -v 4` lolos
 - Catatan:
+  - **Versi** (stabil terbaru, dicek di Maven Central/Google Maven 2026-11-26): Gradle 9.9.2, AGP 9.5.3, Kotlin 2.4.21, KSP 2.3.14, Compose MP 1.12.2, CMP Material3 1.9.0, Navigation 2.10.0, Lifecycle 2.11.0, Room 2.8.5, sqlite-bundled 2.7.1, DataStore 1.3.0, Koin 4.2.2, Coil 3.6.3, coroutines 1.11.0, datetime 0.8.0, serialization 1.13.0, okio 3.18.2, Turbine 1.2.1, AppCompat 1.8.0, activity-compose 1.13.0, ML Kit Document Scanner 16.0.0 (baru dipakai di M4).
+  - **compileSdk 37, targetSdk 36.** Play mewajibkan target API 36 sejak 31 Agu 2026; AndroidX Compose 1.12 / Lifecycle 2.11 mewajibkan compileSdk ≥ 37. Lint `OldTargetApi` dimatikan dengan alasan ini. SPEC §2 sudah diperbarui.
+  - **Material3 CMP 1.9.0**: CMP 1.12.2 merekomendasikan `material3 1.12.0-alpha03`, tapi aturan proyek = stabil. Ditinjau ulang di M1 kalau ada API M3 yang dibutuhkan.
+  - Izin INTERNET/CAMERA dijaga task `verifyNoForbiddenPermissions<Variant>` (convention plugin) yang membaca manifest hasil merge dan ikut jalan di `assemble*`/`check`. Laporan: `androidApp/build/reports/permissions/`. Merged manifest release: hanya `WRITE_EXTERNAL_STORAGE` (+ izin internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` dari AndroidX).
+  - `allowBackup=false` + `dataExtractionRules` exclude semua: data dokumen (mis. KTP) tidak ikut backup cloud/transfer perangkat.
+  - Gate 16 KB lolos: `zipalign -c -P 16` OK dan semua `.so` (sqliteJni, datastore_shared_counter, graphics.path) punya LOAD align 0x4000 (`llvm-readelf`, NDK 28.2). APK release R8: 5,6 MB (belum ada ikon/font).
+  - Release sementara ditandatangani debug key agar gate bisa jalan lokal; keystore rilis di M8. Lint `MissingApplicationIcon` dimatikan sampai ikon dibuat di M8.
+  - iOS: target dideklarasikan + framework `Shared` + `MainViewController`; tidak bisa dikompilasi di Windows (belum diverifikasi). `iosApp/` baru berisi README.
+  - Peringatan `KLIB loader: same unique_name` (savedstate, navigationevent, annotation, collection) berasal dari campuran artefak `org.jetbrains.androidx.*` dan `androidx.*` di ekosistem CMP; tidak berbahaya, dibiarkan.
+  - `explicitApi()` aktif untuk semua modul `core:*`. Resource class i18n: `com.aimcode.tilas.core.i18n.Res` (public).
 
 ## M1 — Sistem desain, tema, bahasa, pengaturan
 - [ ] Font dibundel (lihat DESIGN §3) + `OFL.txt`

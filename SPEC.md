@@ -32,7 +32,8 @@ Identitas:
 | UI | Compose Multiplatform (UI bersama Android + iOS) |
 | Target | Android (dibangun & dirilis sekarang), iOS (kode disiapkan, **belum di-build**; tidak boleh ada kode yang memblokir iOS) |
 | Android minSdk | **26** |
-| Android targetSdk / compileSdk | Versi terbaru yang diwajibkan Google Play saat setup (≥ 35). Cek dulu. |
+| Android targetSdk | Level yang diwajibkan Google Play saat ini: **36** (wajib sejak 31 Agu 2026). Naikkan saat Play menaikkan syarat. |
+| Android compileSdk | **37**, minimal yang diwajibkan dependency AndroidX (Compose 1.12, Lifecycle 2.11). Boleh lebih tinggi dari targetSdk. |
 | 16 KB page size | **Wajib lolos.** Lihat §12 |
 | AGP | 9.x: modul app Android terpisah (`androidApp`), modul KMP pakai `com.android.kotlin.multiplatform.library` |
 | Gradle / JDK | Gradle 9.1+, JDK 17+ |

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English: default & fallback. Every key must also exist in values-id/strings.xml. -->
+<resources>
+    <string name="app_name">Tilas</string>
+</resources>
