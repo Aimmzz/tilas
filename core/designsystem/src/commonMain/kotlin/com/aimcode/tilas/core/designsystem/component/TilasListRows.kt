@@ -138,7 +138,7 @@ private fun RowTexts(label: String, supportingText: String?, modifier: Modifier)
 }
 
 @Composable
-private fun RadioDot(selected: Boolean) {
+internal fun RadioDot(selected: Boolean) {
     val tokens = TilasTheme.tokens
     Box(
         modifier = Modifier

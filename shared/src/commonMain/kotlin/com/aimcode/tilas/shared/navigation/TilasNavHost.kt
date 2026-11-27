@@ -18,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.aimcode.tilas.core.designsystem.component.TilasBottomBar
 import com.aimcode.tilas.core.designsystem.component.TilasBottomBarItem
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
@@ -25,7 +26,12 @@ import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.nav_documents
 import com.aimcode.tilas.core.i18n.nav_folders
 import com.aimcode.tilas.core.i18n.nav_settings
+import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.feature.documents.folders.FoldersRoute as FoldersRouteScreen
+import com.aimcode.tilas.feature.editor.EditorRoute as EditorRouteScreen
+import com.aimcode.tilas.feature.scan.ScanFlowHost
+import com.aimcode.tilas.feature.scan.card.CardResultRoute as CardResultRouteScreen
+import com.aimcode.tilas.feature.scan.rememberScanFlowState
 import com.aimcode.tilas.feature.documents.home.HomeRoute as HomeRouteScreen
 import com.aimcode.tilas.feature.settings.SettingsRoute as SettingsRouteScreen
 import org.jetbrains.compose.resources.stringResource
@@ -47,12 +53,15 @@ internal fun TilasNavHost(
     val destination = backStackEntry?.destination
     // Folder yang dipilih dari tab Folder, diteruskan ke Beranda sebagai filter.
     var folderRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    // Alur scan hidup di atas NavHost: sheet tetap ada saat tab berganti, hasilnya membuka Editor atau Hasil kartu.
+    val scanFlow = rememberScanFlowState()
+    val topLevel = destination == null || TopLevel.entries.any { destination.isOn(it) }
 
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            TilasBottomBar(
+            if (topLevel) TilasBottomBar(
                 items = TopLevel.entries.map { item ->
                     TilasBottomBarItem(
                         label = stringResource(item.label()),
@@ -70,6 +79,8 @@ internal fun TilasNavHost(
                 HomeRouteScreen(
                     contentPadding = padding.withStatusBar(),
                     onOpenSettings = { navController.navigateTopLevel(TopLevel.SETTINGS) },
+                    onScan = scanFlow::open,
+                    onOpenDocument = { id, type -> navController.openDocument(id, type) },
                     folderRequest = folderRequest,
                     onFolderRequestHandled = { folderRequest = null },
                 )
@@ -84,8 +95,29 @@ internal fun TilasNavHost(
                 )
             }
             composable<SettingsRoute> { SettingsRouteScreen(contentPadding = padding.withStatusBar()) }
+            composable<EditorRoute> { entry ->
+                val route = entry.toRoute<EditorRoute>()
+                EditorRouteScreen(
+                    documentId = route.documentId,
+                    startPage = route.startPage,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable<CardResultRoute> { entry ->
+                CardResultRouteScreen(
+                    documentId = entry.toRoute<CardResultRoute>().documentId,
+                    onBack = { navController.popBackStack() },
+                )
+            }
         }
     }
+    ScanFlowHost(state = scanFlow, onDocumentCreated = { id, type -> navController.openDocument(id, type) })
+}
+
+/** Dokumen & gambar ke Editor, kartu ke Hasil kartu (SPEC §10). */
+private fun NavHostController.openDocument(documentId: String, type: DocumentType) {
+    val route: Any = if (type == DocumentType.CARD) CardResultRoute(documentId) else EditorRoute(documentId)
+    navigate(route) { launchSingleTop = true }
 }
 
 private fun NavDestination?.isOn(item: TopLevel): Boolean =

@@ -97,6 +97,31 @@ public fun PageThumbnail(
     }
 }
 
+/**
+ * Pratinjau satu halaman penuh (editor, hasil kartu): kertas `paper`, garis 2 dp, radius 4, gambar utuh ([ContentScale.Fit]).
+ * [aspectRatio] = lebar / tinggi halaman.
+ */
+@Composable
+public fun PagePreview(
+    imagePath: String,
+    aspectRatio: Float,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+) {
+    val tokens = TilasTheme.tokens
+    val shape = MaterialTheme.shapes.extraSmall
+    AsyncImage(
+        model = imagePath,
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Fit,
+        modifier = modifier
+            .aspectRatio(aspectRatio.takeIf { it > 0f } ?: ThumbnailShape.DOCUMENT.aspectRatio)
+            .clip(shape)
+            .background(tokens.paper)
+            .border(tokens.borderThin, tokens.outlineStrong, shape),
+    )
+}
+
 @Composable
 private fun SkeletonLines() {
     // Garis "tulisan" di atas kertas: warna kertas tetap terang, jadi pakai ink dari palet terang.

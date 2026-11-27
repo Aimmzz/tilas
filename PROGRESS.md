@@ -117,13 +117,50 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - Gate 16 KB tetap lolos (tidak ada `.so` baru). Release 7,2 MB.
 
 ## M4 — Scan
-- [ ] `core:scanner`: API umum, actual Android (ML Kit, `SCANNER_MODE_BASE`, JPEG), stub iOS
-- [ ] Sheet Pilih mode scan (Dokumen / Gambar / Kartu + chip jenis kartu)
-- [ ] Salin hasil ke storage internal segera, buat Document + Page, buat thumbnail
-- [ ] Penanganan gagal: dialog + fallback Photo Picker
-- [ ] Navigasi ke Editor (Dokumen/Gambar) atau Hasil kartu (Kartu)
+- [x] `core:scanner`: API umum, actual Android (ML Kit, `SCANNER_MODE_BASE`, JPEG), stub iOS
+- [x] Sheet Pilih mode scan (Dokumen / Gambar / Kartu + chip jenis kartu)
+- [x] Salin hasil ke storage internal segera, buat Document + Page, buat thumbnail
+- [x] Penanganan gagal: dialog + fallback Photo Picker
+- [x] Navigasi ke Editor (Dokumen/Gambar) atau Hasil kartu (Kartu)
 - Uji manual: scan 1 halaman, 5 halaman, import dari galeri, batal di tengah
 - Catatan:
+  - **`core:scanner`:**
+    - `rememberDocumentScanner` (ML Kit `SCANNER_MODE_BASE`, JPEG, import galeri di dalam scanner diizinkan; kartu dibatasi 2 halaman).
+    - `rememberImagePicker` (Photo Picker, tanpa izin media).
+    - iOS: stub yang mengembalikan `ScannerUnavailable`.
+  - **Import** (`PageRepository.importPages`):
+    - Setiap URI disalin byte-per-byte ke `_orig.jpg`, lalu dibuat `_proc.jpg` (sisi panjang ≤ 2480 px, JPEG 92) dan thumbnail (256 px, JPEG 80).
+    - Orientasi EXIF diterapkan saat membuat `_proc`/thumbnail; `_orig` tidak pernah diubah.
+    - Semua atau tidak sama sekali: kalau satu gambar gagal, file yang sudah dibuat dihapus. `CreateDocumentFromScanUseCase` juga menghapus dokumen yang baru dibuat.
+    - Ruang < 50 MB → dialog "Penyimpanan hampir penuh".
+  - **`ImageCodec`** di `core:storage` (SPEC §7.4) baru berisi salin, ukur, dan tulis versi kecil. Decode ke piksel untuk filter menyusul di M5. Versi iOS masih stub.
+  - **Sheet scan** (`feature:scan`): `ScanFlowHost` dipasang sekali di atas NavHost dan dibuka dari FAB Beranda atau tombol Scan di empty state.
+    - Folder yang sedang difilter di Beranda menjadi folder dokumen baru.
+    - Mode, jenis kartu, dan folder disimpan di `SavedStateHandle`, karena scanner berjalan di proses lain dan app bisa dimatikan sistem.
+    - Mode terakhir diingat selama app hidup.
+  - **Gagal:**
+    - Scanner tidak bisa dibuka → dialog "Scanner tidak tersedia" + "Pilih dari galeri".
+    - Gambar tidak terbaca → dialog gagal.
+    - Batal → tidak terjadi apa-apa.
+    - Selama menyimpan, tampil dialog progres yang tidak bisa ditutup.
+  - **Navigasi:**
+    - `EditorRoute` dan `CardResultRoute` ditambahkan. Bottom bar disembunyikan di luar tab utama.
+    - Ketuk kartu di Beranda membuka Editor atau Hasil kartu.
+    - Editor baru berupa pratinjau halaman (pager + "Halaman X dari N"); alat edit datang di M5. Hasil kartu menampilkan sisi depan/belakang; crop ID-1 datang di M7.
+  - **Izin:** ML Kit membawa `datatransport` (telemetri Google) yang menambah `INTERNET` dan `ACCESS_NETWORK_STATE`. Keduanya dibuang dengan `tools:node="remove"` dan dicatat di SPEC §13. Manifest final hanya berisi `WRITE_EXTERNAL_STORAGE` (≤ API 28).
+  - **Designsystem:**
+    - Komponen baru: `TilasOptionCard` (+ `OptionTagTone`), `TilasLabeledPanel`, `TilasProgressDialog`, `PagePreview`.
+    - `TilasBottomSheet` mendapat aksi judul ("Batal").
+  - **Domain:** use case baru `CreateDocumentFromScanUseCase`, `ObserveDocumentUseCase`, `ObservePagesUseCase`.
+  - **Versi:** ML Kit Document Scanner 16.0.0, androidx.exifinterface 1.4.2 (murni Java, tanpa `.so`).
+  - Test: 77 unit total. Baru di M4: `ScanViewModelTest` 9, `CreateDocumentFromScanUseCaseTest` 6, `ImageSizingTest` 4, Beranda (scan ke folder aktif + buka dokumen) 1.
+  - **Diuji di emulator (API 36):**
+    - Sheet sesuai mockup, termasuk panel jenis kartu.
+    - Scanner ML Kit terbuka, tapi emulator tidak bisa mengunduh modul docscan ("Something went wrong"). Cancel kembali ke Beranda tanpa efek.
+    - Dengan Play services dimatikan sementara: muncul dialog fallback → Photo Picker → 2 foto (salah satunya EXIF rotasi 90°) → Editor 2 halaman, keduanya tegak. Masuk folder Kantor.
+    - Kartu SIM dari galeri → Hasil kartu, judul "SIM 27 Nov 2026 13.12".
+    - **Belum diuji:** scan kamera sungguhan 1 dan 5 halaman. Perlu HP dengan Play services yang bisa mengunduh modul.
+  - Gate 16 KB lolos (tidak ada `.so` baru). Release 7,3 MB.
 
 ## M5 — Editor halaman
 - [ ] Pratinjau + swipe antar halaman + indikator

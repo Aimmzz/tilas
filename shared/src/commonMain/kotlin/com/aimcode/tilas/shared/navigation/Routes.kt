@@ -2,7 +2,7 @@ package com.aimcode.tilas.shared.navigation
 
 import kotlinx.serialization.Serializable
 
-// SPEC §10. Editor & CardResult ditambahkan saat layarnya ada (M4/M5/M7).
+// SPEC §10.
 
 @Serializable
 data object HomeRoute
@@ -12,3 +12,9 @@ data object FoldersRoute
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data class EditorRoute(val documentId: String, val startPage: Int = 0)
+
+@Serializable
+data class CardResultRoute(val documentId: String)

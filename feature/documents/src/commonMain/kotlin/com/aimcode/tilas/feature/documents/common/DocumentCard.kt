@@ -39,11 +39,12 @@ import org.jetbrains.compose.resources.stringResource
 internal fun DocumentCard(
     document: Document,
     folder: Folder?,
+    onClick: () -> Unit,
     onOptions: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isCard = document.type == DocumentType.CARD
-    TilasCard(modifier = modifier, contentPadding = PaddingValues(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp)) {
+    TilasCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             PageThumbnail(
                 imagePath = document.coverThumbPath,

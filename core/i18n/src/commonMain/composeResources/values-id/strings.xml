@@ -133,4 +133,35 @@
         <item>Nov</item>
         <item>Des</item>
     </string-array>
+
+    <!-- Scan -->
+    <string name="scan_sheet_title">Mau scan apa?</string>
+    <string name="scan_mode_document">Dokumen</string>
+    <string name="scan_mode_document_desc">Banyak halaman, jadi PDF A4/F4</string>
+    <string name="scan_mode_document_tag">PDF</string>
+    <string name="scan_mode_image">Gambar</string>
+    <string name="scan_mode_image_desc">Hasil scan jadi foto, bisa ke galeri</string>
+    <string name="scan_mode_image_tag">JPG</string>
+    <string name="scan_mode_card">Kartu</string>
+    <string name="scan_mode_card_desc">KTP, SIM, debit: terpotong otomatis</string>
+    <string name="scan_mode_card_tag">ID</string>
+    <string name="scan_card_type_label">Jenis kartu</string>
+    <string name="scan_start">Mulai scan</string>
+    <string name="scan_importing">Menyimpan hasil scan…</string>
+    <string name="scan_unavailable_title">Scanner tidak tersedia</string>
+    <string name="scan_unavailable_message">Scanner dokumen tidak bisa dibuka di perangkat ini. Kamu tetap bisa memilih foto dari galeri.</string>
+    <string name="scan_pick_gallery">Pilih dari galeri</string>
+    <string name="scan_storage_full_title">Penyimpanan hampir penuh</string>
+    <string name="scan_storage_full_message">Kosongkan minimal 50 MB di perangkat ini, lalu coba lagi.</string>
+    <string name="scan_import_failed">Ada gambar yang tidak bisa dibaca. Tidak ada yang disimpan.</string>
+    <string name="card_type_ktp">KTP</string>
+    <string name="card_type_sim">SIM</string>
+    <string name="card_type_debit_credit">Debit/Kredit</string>
+    <string name="card_type_npwp">NPWP</string>
+    <string name="card_type_other">Lainnya</string>
+    <string name="editor_page_indicator">Halaman %1$d dari %2$d</string>
+    <string name="editor_coming_soon">Filter, crop, dan putar hadir di pembaruan berikutnya.</string>
+    <string name="card_result_title">Hasil kartu</string>
+    <string name="card_side_front">Sisi depan</string>
+    <string name="card_side_back">Sisi belakang</string>
 </resources>

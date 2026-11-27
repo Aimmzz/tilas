@@ -13,6 +13,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
+            implementation(libs.androidx.exifinterface)
         }
         commonTest.dependencies {
             implementation(libs.okio.fakefilesystem)

@@ -1,6 +1,7 @@
 package com.aimcode.tilas.feature.documents.home
 
 import com.aimcode.tilas.core.model.Document
+import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.core.model.Folder
 import com.aimcode.tilas.core.model.FolderColor
 import com.aimcode.tilas.core.model.SortOrder
@@ -37,6 +38,8 @@ sealed interface HomeAction {
     data class SelectFolder(val folderId: String?) : HomeAction
     data object ToggleSort : HomeAction
     data object OpenSettings : HomeAction
+    data object StartScan : HomeAction
+    data class OpenDocument(val document: Document) : HomeAction
 
     data class ShowOptions(val document: Document) : HomeAction
     data object DismissSheet : HomeAction
@@ -58,4 +61,8 @@ sealed interface HomeAction {
 sealed interface HomeEffect {
     data object ShowError : HomeEffect
     data object OpenSettings : HomeEffect
+
+    /** @param folderId filter folder yang aktif, jadi folder tujuan dokumen baru. */
+    data class StartScan(val folderId: String?) : HomeEffect
+    data class OpenDocument(val documentId: String, val type: DocumentType) : HomeEffect
 }

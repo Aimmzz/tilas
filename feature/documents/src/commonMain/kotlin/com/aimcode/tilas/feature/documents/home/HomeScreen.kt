@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aimcode.tilas.core.designsystem.component.EmptyState
+import com.aimcode.tilas.core.designsystem.component.TilasFab
 import com.aimcode.tilas.core.designsystem.component.HighlightText
 import com.aimcode.tilas.core.designsystem.component.SectionLabel
 import com.aimcode.tilas.core.designsystem.component.TilasActionRow
@@ -35,6 +39,7 @@ import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.domain.usecase.folder.FolderNameRules
 import com.aimcode.tilas.core.i18n.Res
+import com.aimcode.tilas.core.i18n.common_scan
 import com.aimcode.tilas.core.i18n.doc_action_delete
 import com.aimcode.tilas.core.i18n.doc_action_move
 import com.aimcode.tilas.core.i18n.doc_action_rename
@@ -76,6 +81,8 @@ private const val KEY_SEARCH = "search"
 private const val KEY_CHIPS = "chips"
 private const val KEY_SECTION = "section"
 private const val KEY_EMPTY = "empty"
+private const val KEY_FAB_SPACE = "fab_space"
+private val FAB_SPACE = 88.dp
 
 @Composable
 fun HomeScreen(
@@ -85,33 +92,49 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val foldersById = remember(state.folders) { state.folders.associateBy { it.id } }
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = contentPadding,
-    ) {
-        item(key = KEY_HEADER) { HomeHeader(state, onAction) }
-        item(key = KEY_SEARCH) {
-            TilasTextField(
-                value = state.query,
-                onValueChange = { onAction(HomeAction.QueryChange(it)) },
-                placeholder = stringResource(Res.string.home_search_placeholder),
-                leadingIcon = TilasIcons.Search,
-                withShadow = true,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 19.dp, top = 14.dp),
-            )
-        }
-        item(key = KEY_CHIPS) { FolderChips(state, onAction) }
-        item(key = KEY_SECTION) { SortHeader(state.sortOrder, onAction) }
+    Box(modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = contentPadding,
+        ) {
+            item(key = KEY_HEADER) { HomeHeader(state, onAction) }
+            item(key = KEY_SEARCH) {
+                TilasTextField(
+                    value = state.query,
+                    onValueChange = { onAction(HomeAction.QueryChange(it)) },
+                    placeholder = stringResource(Res.string.home_search_placeholder),
+                    leadingIcon = TilasIcons.Search,
+                    withShadow = true,
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 19.dp, top = 14.dp),
+                )
+            }
+            item(key = KEY_CHIPS) { FolderChips(state, onAction) }
+            item(key = KEY_SECTION) { SortHeader(state.sortOrder, onAction) }
 
-        if (!state.isLoading && state.documents.isEmpty()) {
-            item(key = KEY_EMPTY) { HomeEmpty(filtering = state.isFiltering) }
+            if (!state.isLoading && state.documents.isEmpty()) {
+                item(key = KEY_EMPTY) { HomeEmpty(filtering = state.isFiltering, onScan = { onAction(HomeAction.StartScan) }) }
+            }
+            items(state.documents, key = { it.id }) { document ->
+                DocumentCard(
+                    document = document,
+                    folder = document.folderId?.let(foldersById::get),
+                    onClick = { onAction(HomeAction.OpenDocument(document)) },
+                    onOptions = { onAction(HomeAction.ShowOptions(document)) },
+                    modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
+                )
+            }
+            // Ruang supaya kartu terakhir tidak tertutup FAB.
+            item(key = KEY_FAB_SPACE) { Spacer(Modifier.height(FAB_SPACE)) }
         }
-        items(state.documents, key = { it.id }) { document ->
-            DocumentCard(
-                document = document,
-                folder = document.folderId?.let(foldersById::get),
-                onOptions = { onAction(HomeAction.ShowOptions(document)) },
-                modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 6.dp, bottom = 6.dp),
+        if (state.documents.isNotEmpty()) {
+            TilasFab(
+                text = stringResource(Res.string.common_scan),
+                icon = TilasIcons.Scan,
+                onClick = { onAction(HomeAction.StartScan) },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(contentPadding)
+                    .padding(end = 20.dp, bottom = 16.dp),
             )
         }
     }
@@ -206,8 +229,7 @@ private fun SortHeader(sortOrder: SortOrder, onAction: (HomeAction) -> Unit) {
 }
 
 @Composable
-private fun HomeEmpty(filtering: Boolean) {
-    // Tombol Scan di empty state ditambahkan bersama sheet Pilih mode scan (M4).
+private fun HomeEmpty(filtering: Boolean, onScan: () -> Unit) {
     if (filtering) {
         EmptyState(
             title = stringResource(Res.string.home_no_results_title),
@@ -217,6 +239,9 @@ private fun HomeEmpty(filtering: Boolean) {
         EmptyState(
             title = stringResource(Res.string.home_empty_title),
             note = stringResource(Res.string.home_empty_note),
+            actionText = stringResource(Res.string.common_scan),
+            actionIcon = TilasIcons.Scan,
+            onAction = onScan,
         )
     }
 }

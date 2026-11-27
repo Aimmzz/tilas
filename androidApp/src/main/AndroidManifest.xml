@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Hanya untuk simpan gambar ke galeri di Android 8–9 (SPEC §13). -->
     <uses-permission
@@ -8,6 +9,16 @@
 
     <!-- Aturan keras: tidak ada INTERNET/CAMERA. Dijaga task `verifyNoForbiddenPermissions*`
          yang memeriksa manifest hasil merge (termasuk dari dependency transitif). -->
+
+    <!-- ML Kit Document Scanner membawa `datatransport` (telemetri pemakaian Google) yang meminta jaringan.
+         UI scanner berjalan di proses Play services, jadi app tidak butuh jaringan; izin dibuang supaya
+         tidak ada data yang keluar dari app (SPEC §13). -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
 
     <!-- Data dokumen (mis. scan KTP) tidak ikut backup cloud maupun transfer perangkat. -->
     <application

@@ -418,7 +418,11 @@ class AllFreeFeatureGate : FeatureGate { /* selalu true */ }
 | *(tidak ada CAMERA)* | Kamera ditangani ML Kit/Play services |
 | `WRITE_EXTERNAL_STORAGE` `maxSdkVersion=28` | Simpan gambar ke galeri di Android 8–9 |
 | *(tidak ada INTERNET)* | Prinsip privasi MVP |
+| *(tidak ada ACCESS_NETWORK_STATE)* | Prinsip privasi MVP |
 | *(tidak ada READ_MEDIA_IMAGES)* | Pakai Photo Picker untuk import galeri |
+
+- ML Kit Document Scanner membawa `com.google.android.datatransport` (telemetri pemakaian Google) yang menambah `INTERNET` dan `ACCESS_NETWORK_STATE` ke manifest hasil merge. Keduanya dibuang di `androidApp` dengan `tools:node="remove"`. UI scanner dan unduhan modulnya berjalan di proses Play services, jadi scanner tetap jalan.
+- Task `verifyNoForbiddenPermissions*` memeriksa manifest hasil merge di setiap build.
 
 ---
 

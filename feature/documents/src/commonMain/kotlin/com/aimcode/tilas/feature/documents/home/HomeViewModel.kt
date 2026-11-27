@@ -96,6 +96,9 @@ class HomeViewModel(
             is HomeAction.SelectFolder -> selectedFolder.value = action.folderId
             HomeAction.ToggleSort -> toggleSort()
             HomeAction.OpenSettings -> effectChannel.trySend(HomeEffect.OpenSettings)
+            HomeAction.StartScan -> effectChannel.trySend(HomeEffect.StartScan(state.value.selectedFolderId))
+            is HomeAction.OpenDocument ->
+                effectChannel.trySend(HomeEffect.OpenDocument(action.document.id, action.document.type))
 
             is HomeAction.ShowOptions -> overlay.value = Overlay(sheet = HomeSheet.DocumentOptions(action.document))
             HomeAction.DismissSheet -> overlay.update { it.copy(sheet = null) }

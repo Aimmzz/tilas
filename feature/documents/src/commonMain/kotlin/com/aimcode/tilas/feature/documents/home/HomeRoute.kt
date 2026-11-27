@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.common_error_generic
+import com.aimcode.tilas.core.model.DocumentType
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -27,6 +28,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeRoute(
     contentPadding: PaddingValues,
     onOpenSettings: () -> Unit,
+    onScan: (folderId: String?) -> Unit,
+    onOpenDocument: (documentId: String, type: DocumentType) -> Unit,
     folderRequest: String?,
     onFolderRequestHandled: () -> Unit,
     modifier: Modifier = Modifier,
@@ -35,12 +38,16 @@ fun HomeRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val openSettings by rememberUpdatedState(onOpenSettings)
+    val scan by rememberUpdatedState(onScan)
+    val openDocument by rememberUpdatedState(onOpenDocument)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 HomeEffect.ShowError -> snackbarHostState.showSnackbar(getString(Res.string.common_error_generic))
                 HomeEffect.OpenSettings -> openSettings()
+                is HomeEffect.StartScan -> scan(effect.folderId)
+                is HomeEffect.OpenDocument -> openDocument(effect.documentId, effect.type)
             }
         }
     }

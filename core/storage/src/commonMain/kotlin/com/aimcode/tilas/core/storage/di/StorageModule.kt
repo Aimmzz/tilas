@@ -6,7 +6,7 @@ import okio.SYSTEM
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
-/** Menyediakan [com.aimcode.tilas.core.storage.StoragePaths] dan [com.aimcode.tilas.core.storage.FreeSpaceProvider]. */
+/** Menyediakan [com.aimcode.tilas.core.storage.StoragePaths], [com.aimcode.tilas.core.storage.FreeSpaceProvider], dan [com.aimcode.tilas.core.storage.ImageCodec]. */
 internal expect val storagePlatformModule: Module
 
 public val storageModule: Module = module {

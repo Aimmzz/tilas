@@ -1,6 +1,8 @@
 package com.aimcode.tilas.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,6 +25,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,6 +33,7 @@ import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasShapeTokens
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
 import com.aimcode.tilas.core.i18n.Res
+import com.aimcode.tilas.core.i18n.common_cancel
 import com.aimcode.tilas.core.i18n.settings_section_documents
 import com.aimcode.tilas.core.i18n.settings_tagline
 import org.jetbrains.compose.resources.stringResource
@@ -46,6 +50,8 @@ public fun TilasBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
+    titleAction: String? = null,
+    onTitleAction: () -> Unit = onDismissRequest,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -68,7 +74,7 @@ public fun TilasBottomSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             SheetHandle()
-            SheetContent(title = title, content = content)
+            SheetContent(title = title, titleAction = titleAction, onTitleAction = onTitleAction, content = content)
         }
     }
 }
@@ -100,14 +106,31 @@ private fun SheetHandle() {
 }
 
 @Composable
-private fun SheetContent(title: String?, content: @Composable ColumnScope.() -> Unit) {
+private fun SheetContent(
+    title: String?,
+    titleAction: String?,
+    onTitleAction: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 18.dp)) {
         if (title != null) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(bottom = 14.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                if (titleAction != null) {
+                    Text(
+                        text = titleAction,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(TilasShapeTokens.Pill)
+                            .clickable(role = Role.Button, onClick = onTitleAction)
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
+            }
         }
         content()
     }
@@ -135,7 +158,7 @@ private fun SheetSample() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SheetHandle()
-        SheetContent(title = stringResource(Res.string.settings_section_documents)) {
+        SheetContent(title = stringResource(Res.string.settings_section_documents), titleAction = stringResource(Res.string.common_cancel), onTitleAction = {}) {
             Text(stringResource(Res.string.settings_tagline), style = MaterialTheme.typography.bodyLarge)
         }
     }

@@ -14,6 +14,14 @@ public interface PageRepository {
     /** Tambahkan halaman di akhir dokumen. File-nya harus sudah ada di lokasi [Page] (path absolut di storage app). */
     public suspend fun addPages(documentId: String, pages: List<Page>): Result<Unit, AppError>
 
+    /**
+     * Salin gambar dari [sourceUris] (URI sementara scanner/galeri) ke storage app, buat gambar proses dan thumbnail,
+     * lalu tambahkan sebagai halaman di akhir dokumen. Semua atau tidak sama sekali: kalau satu gagal, file yang
+     * sudah dibuat dihapus dan tidak ada halaman yang ditambahkan.
+     * Gagal [AppError.StorageFull] kalau ruang < 50 MB, [AppError.FileMissing] kalau sumber tidak bisa dibaca.
+     */
+    public suspend fun importPages(documentId: String, sourceUris: List<String>): Result<List<Page>, AppError>
+
     /** Simpan perubahan filter, rotasi, crop, atau ukuran. */
     public suspend fun updatePage(page: Page): Result<Unit, AppError>
 

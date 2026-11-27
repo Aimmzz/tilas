@@ -151,6 +151,19 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun scanTargetsSelectedFolderAndCardOpensDocument() = runTest {
+        val vm = viewModel()
+        vm.onAction(HomeAction.SelectFolder("f2"))
+        vm.effects.test {
+            vm.onAction(HomeAction.StartScan)
+            assertEquals(HomeEffect.StartScan("f2"), awaitItem())
+            val document = vm.state.value.documents.first()
+            vm.onAction(HomeAction.OpenDocument(document))
+            assertEquals(HomeEffect.OpenDocument(document.id, document.type), awaitItem())
+        }
+    }
+
+    @Test
     fun deletedFolderResetsFilterToAll() = runTest {
         val vm = viewModel()
         vm.onAction(HomeAction.SelectFolder("f2"))

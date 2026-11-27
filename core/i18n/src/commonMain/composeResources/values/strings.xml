@@ -136,4 +136,35 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+
+    <!-- Scan -->
+    <string name="scan_sheet_title">What do you want to scan?</string>
+    <string name="scan_mode_document">Document</string>
+    <string name="scan_mode_document_desc">Multiple pages, saved as an A4/F4 PDF</string>
+    <string name="scan_mode_document_tag">PDF</string>
+    <string name="scan_mode_image">Image</string>
+    <string name="scan_mode_image_desc">Scans become photos you can save to the gallery</string>
+    <string name="scan_mode_image_tag">JPG</string>
+    <string name="scan_mode_card">Card</string>
+    <string name="scan_mode_card_desc">ID card, driver's license, debit: cropped automatically</string>
+    <string name="scan_mode_card_tag">ID</string>
+    <string name="scan_card_type_label">Card type</string>
+    <string name="scan_start">Start scan</string>
+    <string name="scan_importing">Saving your scan…</string>
+    <string name="scan_unavailable_title">Scanner unavailable</string>
+    <string name="scan_unavailable_message">The document scanner can't be opened on this device. You can still pick photos from the gallery.</string>
+    <string name="scan_pick_gallery">Choose from gallery</string>
+    <string name="scan_storage_full_title">Storage almost full</string>
+    <string name="scan_storage_full_message">Free up at least 50 MB on this device, then try again.</string>
+    <string name="scan_import_failed">Some images couldn't be read. Nothing was saved.</string>
+    <string name="card_type_ktp">KTP</string>
+    <string name="card_type_sim">SIM</string>
+    <string name="card_type_debit_credit">Debit/Credit</string>
+    <string name="card_type_npwp">NPWP</string>
+    <string name="card_type_other">Other</string>
+    <string name="editor_page_indicator">Page %1$d of %2$d</string>
+    <string name="editor_coming_soon">Filters, crop and rotate arrive in the next update.</string>
+    <string name="card_result_title">Card result</string>
+    <string name="card_side_front">Front side</string>
+    <string name="card_side_back">Back side</string>
 </resources>

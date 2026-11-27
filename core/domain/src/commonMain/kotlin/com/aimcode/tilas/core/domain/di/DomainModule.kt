@@ -4,6 +4,7 @@ import com.aimcode.tilas.core.domain.usecase.document.DeleteDocumentUseCase
 import com.aimcode.tilas.core.domain.usecase.document.GenerateDefaultTitleUseCase
 import com.aimcode.tilas.core.domain.usecase.document.MoveDocumentUseCase
 import com.aimcode.tilas.core.domain.usecase.document.ObserveDocumentCountUseCase
+import com.aimcode.tilas.core.domain.usecase.document.ObserveDocumentUseCase
 import com.aimcode.tilas.core.domain.usecase.document.ObserveDocumentsUseCase
 import com.aimcode.tilas.core.domain.usecase.document.RenameDocumentUseCase
 import com.aimcode.tilas.core.domain.usecase.export.ClearTemporaryExportsUseCase
@@ -12,7 +13,9 @@ import com.aimcode.tilas.core.domain.usecase.folder.DeleteFolderUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.ObserveFoldersUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.RenameFolderUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.SetFolderColorUseCase
+import com.aimcode.tilas.core.domain.usecase.page.ObservePagesUseCase
 import com.aimcode.tilas.core.domain.usecase.page.ReorderPagesUseCase
+import com.aimcode.tilas.core.domain.usecase.scan.CreateDocumentFromScanUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.ObserveSettingsUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.SetAppLanguageUseCase
 import com.aimcode.tilas.core.domain.usecase.settings.SetDefaultPaperUseCase
@@ -36,6 +39,7 @@ public val domainModule: Module = module {
 
     factoryOf(::ObserveDocumentsUseCase)
     factoryOf(::ObserveDocumentCountUseCase)
+    factoryOf(::ObserveDocumentUseCase)
     factoryOf(::RenameDocumentUseCase)
     factoryOf(::MoveDocumentUseCase)
     factoryOf(::DeleteDocumentUseCase)
@@ -48,6 +52,8 @@ public val domainModule: Module = module {
     factoryOf(::SetFolderColorUseCase)
     factoryOf(::DeleteFolderUseCase)
 
+    factoryOf(::CreateDocumentFromScanUseCase)
+    factoryOf(::ObservePagesUseCase)
     factoryOf(::ReorderPagesUseCase)
     factoryOf(::ClearTemporaryExportsUseCase)
 }
