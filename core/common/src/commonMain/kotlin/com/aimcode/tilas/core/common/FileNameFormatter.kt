@@ -66,6 +66,13 @@ public object FileNameFormatter {
             .take(MAX_LENGTH)
             .trimEnd()
 
+    /**
+     * Saring ketikan nama file secara langsung: buang `\ / : * ? " < > |` dan karakter kontrol, potong ke
+     * [MAX_LENGTH]. Spasi di ujung dibiarkan supaya pengguna tetap bisa mengetik spasi; [sanitize] merapikannya.
+     */
+    public fun filterInput(name: String): String =
+        name.filterNot { it in FORBIDDEN_CHARS || it.isISOControl() }.take(MAX_LENGTH)
+
     private fun prefix(cardType: CardType?, indonesian: Boolean): String = when (cardType) {
         null -> "Scan"
         CardType.KTP -> "KTP"

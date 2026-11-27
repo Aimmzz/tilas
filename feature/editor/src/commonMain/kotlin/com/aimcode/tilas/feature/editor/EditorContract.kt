@@ -23,6 +23,9 @@ data class EditorUiState(
     val dialog: EditorDialog? = null,
 ) {
     val currentPage: Page? get() = pages.getOrNull(currentIndex)
+
+    /** "Simpan" aktif kalau ada halaman, tidak sedang memproses, dan tidak ada crop yang belum diterapkan. */
+    val canExport: Boolean get() = !isLoading && pages.isNotEmpty() && !isBusy && cropDraft == null
 }
 
 enum class EditorMode { Filter, Crop }
@@ -46,6 +49,7 @@ sealed interface EditorAction {
     data object ApplyFilterToAll : EditorAction
     data object Rescan : EditorAction
     data object AddPages : EditorAction
+    data object Export : EditorAction
     data object StartDelete : EditorAction
 
     /** Urutan baru setelah halaman diseret di strip. */
@@ -68,5 +72,6 @@ sealed interface EditorEffect {
     data object NavigateBack : EditorEffect
     data class RequestAddPages(val documentId: String) : EditorEffect
     data class RequestRescan(val documentId: String, val pageId: String) : EditorEffect
+    data class RequestExport(val documentId: String) : EditorEffect
     data object ShowError : EditorEffect
 }

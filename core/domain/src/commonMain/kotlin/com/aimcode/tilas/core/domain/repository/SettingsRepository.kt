@@ -8,6 +8,7 @@ import com.aimcode.tilas.core.model.Quality
 import com.aimcode.tilas.core.model.SortOrder
 import com.aimcode.tilas.core.model.ThemeMode
 import com.aimcode.tilas.core.model.UserSettings
+import com.aimcode.tilas.core.model.WatermarkOptions
 import kotlinx.coroutines.flow.Flow
 
 public interface SettingsRepository {
@@ -19,4 +20,7 @@ public interface SettingsRepository {
     public suspend fun setDefaultPaper(paper: PaperSize): Result<Unit, AppError>
     public suspend fun setDefaultQuality(quality: Quality): Result<Unit, AppError>
     public suspend fun setSortOrder(order: SortOrder): Result<Unit, AppError>
+
+    /** Ingat teks, opacity, dan gaya watermark terakhir. Status nyala/mati sengaja tidak disimpan. */
+    public suspend fun setLastWatermark(options: WatermarkOptions): Result<Unit, AppError>
 }

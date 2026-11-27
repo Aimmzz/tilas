@@ -102,6 +102,14 @@ class HomeViewModel(
 
             is HomeAction.ShowOptions -> overlay.value = Overlay(sheet = HomeSheet.DocumentOptions(action.document))
             HomeAction.DismissSheet -> overlay.update { it.copy(sheet = null) }
+            HomeAction.ShareDocument -> withOptionsDocument {
+                overlay.value = Overlay()
+                effectChannel.trySend(HomeEffect.ShareDocument(it.id))
+            }
+            HomeAction.ExportDocument -> withOptionsDocument {
+                overlay.value = Overlay()
+                effectChannel.trySend(HomeEffect.ExportDocument(it.id))
+            }
             HomeAction.StartRename -> withOptionsDocument { overlay.value = Overlay(dialog = HomeDialog.Rename(it, it.title)) }
             is HomeAction.RenameTextChange -> updateDialog<HomeDialog.Rename> { it.copy(title = action.title) }
             HomeAction.StartMove -> withOptionsDocument { overlay.value = Overlay(sheet = HomeSheet.MoveToFolder(it)) }

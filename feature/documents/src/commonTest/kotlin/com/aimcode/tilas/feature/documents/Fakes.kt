@@ -16,6 +16,7 @@ import com.aimcode.tilas.core.model.Quality
 import com.aimcode.tilas.core.model.SortOrder
 import com.aimcode.tilas.core.model.ThemeMode
 import com.aimcode.tilas.core.model.UserSettings
+import com.aimcode.tilas.core.model.WatermarkOptions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -128,4 +129,7 @@ internal class FakeSettingsRepository : SettingsRepository {
     override suspend fun setDefaultPaper(paper: PaperSize) = write { it.copy(defaultPaper = paper) }
     override suspend fun setDefaultQuality(quality: Quality) = write { it.copy(defaultQuality = quality) }
     override suspend fun setSortOrder(order: SortOrder) = write { it.copy(sortOrder = order) }
+    override suspend fun setLastWatermark(options: WatermarkOptions) = write {
+        it.copy(lastWatermarkText = options.text, lastWatermarkOpacity = options.opacity, lastWatermarkStyle = options.style)
+    }
 }

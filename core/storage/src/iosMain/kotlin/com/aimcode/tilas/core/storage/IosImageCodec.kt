@@ -1,5 +1,6 @@
 package com.aimcode.tilas.core.storage
 
+import com.aimcode.tilas.core.storage.export.WatermarkSpec
 import okio.Path
 
 /** Stub sampai fase iOS (UIImage/ImageIO). Scanner iOS juga masih stub, jadi tidak ada jalur yang memanggil ini. */
@@ -13,6 +14,14 @@ internal class IosImageCodec : ImageCodec {
     override fun decode(path: Path, maxLongSide: Int): RgbaImage = unsupported()
 
     override fun encodeJpeg(image: RgbaImage, target: Path, quality: Int): Unit = unsupported()
+
+    override fun renderForExport(
+        source: Path,
+        maxLongSide: Int,
+        type: EncodedImageType,
+        quality: Int,
+        watermark: (ImageSize) -> WatermarkSpec?,
+    ): EncodedImage = unsupported()
 
     private fun unsupported(): Nothing = throw UnsupportedOperationException("ImageCodec is not implemented on iOS yet")
 }

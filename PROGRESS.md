@@ -206,15 +206,28 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - **Rilis:** `zipalign -c -P 16` lulus, tidak ada `.so` baru (tetap 12 file seperti M4).
 
 ## M6 — Simpan & bagikan
-- [ ] Sheet export: nama file (validasi), format, kertas, ukuran file + estimasi, watermark (default MATI), folder
-- [ ] `PdfWriter` Android (`PdfDocument`) dengan ukuran kertas SPEC §7.5, orientasi otomatis
-- [ ] Export JPG/PNG multi-file
-- [ ] Watermark (diagonal & berulang) di PDF dan gambar, hanya saat export
-- [ ] Simpan: PDF → `Download/Tilas`, gambar → `Pictures/Tilas` (API 29+ MediaStore, 26–28 SAF/izin legacy)
-- [ ] Bagikan via FileProvider (single & multiple)
-- [ ] ViewModel test: watermark selalu mulai MATI, teks terakhir diingat
-- Uji manual: buka PDF di Drive/Adobe, cetak A4 & F4 ukuran pas, file "Kecil" benar-benar kecil
+- [x] Sheet export: nama file (validasi), format, kertas, ukuran file + estimasi, watermark (default MATI), folder
+- [x] `PdfWriter` (Kotlin murni di commonMain, JPEG disematkan; menggantikan `PdfDocument`, lihat Catatan) dengan ukuran kertas SPEC §7.5, orientasi otomatis
+- [x] Export JPG/PNG multi-file
+- [x] Watermark (diagonal & berulang) di PDF dan gambar, hanya saat export
+- [x] Simpan: PDF → `Download/Tilas`, gambar → `Pictures/Tilas` (API 29+ MediaStore, 26–28 izin legacy)
+- [x] Bagikan via FileProvider (single & multiple)
+- [x] ViewModel test: watermark selalu mulai MATI, teks terakhir diingat
+- Uji manual: buka PDF di Drive/Adobe, cetak A4 & F4 ukuran pas, file "Kecil" benar-benar kecil (**belum**, menunggu perangkat)
 - Catatan:
+  - **PDF writer sendiri (disetujui user, SPEC §7.5 diubah).** `PdfDocument` Android menyimpan ulang gambar tanpa JPEG, hasilnya ±10,6× lebih besar (diukur di perangkat), jadi preset "Kecil" tidak berarti. `core:storage/export/PdfWriter` menulis PDF 1.4 secara streaming: tiap halaman satu XObject `DCTDecode` (JPEG apa adanya), xref dan trailer standar. Watermark digambar ke piksel sebelum di-encode. Uji perangkat: ukuran PDF ≈ ukuran JPEG-nya.
+  - **Android 8–9 (disetujui user, SPEC §7.5 diubah):** PDF dan gambar sama-sama memakai `WRITE_EXTERNAL_STORAGE` (maxSdk 28) yang diminta saat menekan Simpan, ditulis ke `Download/Tilas` / `Pictures/Tilas`, lalu media scanner. Tidak memakai SAF supaya alurnya sama dengan API 29+ (MediaStore + `IS_PENDING`).
+  - Watermark: ukuran TILED 3,5% lebar halaman (SPEC sebelumnya tidak menyebut angka; ditambahkan). Untuk JPG/PNG ukuran dihitung dengan lebar acuan 595 pt. Teks DIAGONAL_CENTER yang panjang diperkecil sampai 85% diagonal. Font Plus Jakarta Sans Bold dari resource designsystem (`TilasFonts.watermarkFontUri()`), dirakit lewat `watermarkFontModule()` di `core:data` supaya `shared` tidak perlu bergantung ke `core:storage`.
+  - Watermark tidak pernah disimpan nyala: setiap sheet dibuka switch MATI; teks, opacity, dan gaya diingat hanya setelah export yang memakai watermark berhasil.
+  - Beranda: menu dokumen dapat "Bagikan" (langsung, pengaturan awal, tanpa watermark) dan "Ekspor" (buka sheet). Editor: tombol "Simpan" di top bar, nonaktif saat memproses atau ada crop yang belum diterapkan.
+  - Ganti folder di sheet memindahkan dokumen saat Simpan/Bagikan (hanya kalau berubah).
+  - Ukuran file desimal (1 KB = 1000 B) seperti pengelola file Android; pemisah desimal mengikuti bahasa (`1,2 MB` / `1.2 MB`).
+  - Layout kartu (`cardLayout`) tetap `null`; kartu diekspor seperti dokumen biasa sampai M7.
+  - SPEC juga dirapikan: §4 deskripsi `core:storage`, §7.4 hitam putih (blok mengikuti ukuran gambar + ambang gelap, dari M5), tabel izin §13.
+  - iOS: `IosImageCodec.renderForExport` dan `IosExportGateway` masih stub (iOS belum di-build), tapi semua target iOS terkompilasi.
+  - Library baru: tidak ada. `androidx.activity:activity-compose` 1.13.0 (sudah di katalog) dipakai `feature:export` androidMain untuk izin; `androidx.core` 1.19.1 dipakai `core:storage` (FileProvider).
+  - **Test (host):** total 149 lulus. Baru: `ExportViewModelTest` 12, `ExportUseCasesTest` 3, `PdfWriterTest` 5, `PaperLayoutTest` 7, `FileSizeFormatterTest` 3. Device test `AndroidExportRenderTest` 3 lulus di HP fisik.
+  - **Rilis:** `zipalign -c -P 16` lulus, tidak ada `.so` baru (tetap 12 file).
 
 ## M7 — Mode kartu
 - [ ] Auto-crop rasio ID-1 (toleransi ±12%) + unit test

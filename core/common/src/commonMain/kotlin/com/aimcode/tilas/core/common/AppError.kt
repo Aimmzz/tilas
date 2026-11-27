@@ -7,6 +7,12 @@ public sealed interface AppError {
     public data object ScannerUnavailable : AppError
     public data object ScanCancelled : AppError
     public data object FileMissing : AppError
+
+    /** Butuh izin runtime (Android 8–9: tulis ke penyimpanan bersama) sebelum operasi bisa diulang. */
+    public data object PermissionRequired : AppError
+
+    /** Tidak ada app yang bisa membuka file. */
+    public data object NoAppToOpen : AppError
     public data class Unknown(val cause: Throwable? = null) : AppError
 }
 

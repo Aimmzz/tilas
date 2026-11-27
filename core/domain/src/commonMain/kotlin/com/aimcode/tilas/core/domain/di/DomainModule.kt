@@ -8,6 +8,12 @@ import com.aimcode.tilas.core.domain.usecase.document.ObserveDocumentUseCase
 import com.aimcode.tilas.core.domain.usecase.document.ObserveDocumentsUseCase
 import com.aimcode.tilas.core.domain.usecase.document.RenameDocumentUseCase
 import com.aimcode.tilas.core.domain.usecase.export.ClearTemporaryExportsUseCase
+import com.aimcode.tilas.core.domain.usecase.export.EstimateExportSizeUseCase
+import com.aimcode.tilas.core.domain.usecase.export.ExportDocumentUseCase
+import com.aimcode.tilas.core.domain.usecase.export.OpenSavedExportUseCase
+import com.aimcode.tilas.core.domain.usecase.export.SaveExportUseCase
+import com.aimcode.tilas.core.domain.usecase.export.ShareDocumentUseCase
+import com.aimcode.tilas.core.domain.usecase.export.ShareExportUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.CreateFolderUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.DeleteFolderUseCase
 import com.aimcode.tilas.core.domain.usecase.folder.ObserveFoldersUseCase
@@ -70,4 +76,10 @@ public val domainModule: Module = module {
     factoryOf(::DeletePageUseCase)
     factoryOf(::ReorderPagesUseCase)
     factoryOf(::ClearTemporaryExportsUseCase)
+    factoryOf(::EstimateExportSizeUseCase)
+    factoryOf(::ExportDocumentUseCase)
+    factoryOf(::SaveExportUseCase)
+    factoryOf(::ShareExportUseCase)
+    factoryOf(::OpenSavedExportUseCase)
+    factoryOf(::ShareDocumentUseCase)
 }

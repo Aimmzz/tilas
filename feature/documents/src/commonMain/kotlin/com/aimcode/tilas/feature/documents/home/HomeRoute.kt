@@ -21,6 +21,8 @@ import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
+ * @param onShareDocument bagikan cepat (alur export di `shared`).
+ * @param onExportDocument buka sheet "Simpan & bagikan".
  * @param folderRequest folder yang diminta dibuka dari tab Folder (`null` = tidak ada permintaan).
  *   Setelah diterapkan, [onFolderRequestHandled] dipanggil.
  */
@@ -30,6 +32,8 @@ fun HomeRoute(
     onOpenSettings: () -> Unit,
     onScan: (folderId: String?) -> Unit,
     onOpenDocument: (documentId: String, type: DocumentType) -> Unit,
+    onShareDocument: (documentId: String) -> Unit,
+    onExportDocument: (documentId: String) -> Unit,
     folderRequest: String?,
     onFolderRequestHandled: () -> Unit,
     modifier: Modifier = Modifier,
@@ -40,6 +44,8 @@ fun HomeRoute(
     val openSettings by rememberUpdatedState(onOpenSettings)
     val scan by rememberUpdatedState(onScan)
     val openDocument by rememberUpdatedState(onOpenDocument)
+    val shareDocument by rememberUpdatedState(onShareDocument)
+    val exportDocument by rememberUpdatedState(onExportDocument)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -48,6 +54,8 @@ fun HomeRoute(
                 HomeEffect.OpenSettings -> openSettings()
                 is HomeEffect.StartScan -> scan(effect.folderId)
                 is HomeEffect.OpenDocument -> openDocument(effect.documentId, effect.type)
+                is HomeEffect.ShareDocument -> shareDocument(effect.documentId)
+                is HomeEffect.ExportDocument -> exportDocument(effect.documentId)
             }
         }
     }

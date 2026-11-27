@@ -106,6 +106,7 @@ class EditorViewModel(
                 local.update { it.copy(jumpAfterCount = current.pages.size) }
                 send(EditorEffect.RequestAddPages(documentId))
             }
+            EditorAction.Export -> if (current.canExport) send(EditorEffect.RequestExport(documentId))
             EditorAction.StartDelete -> current.currentPage?.let {
                 local.update { ui -> ui.copy(dialog = EditorDialog.DeletePage(current.currentIndex + 1, current.pages.size == 1)) }
             }

@@ -1,9 +1,15 @@
 package com.aimcode.tilas.core.storage
 
+import com.aimcode.tilas.core.storage.export.WatermarkSpec
 import okio.Path
 
 /** Ukuran gambar dalam piksel, sesudah orientasi EXIF diterapkan. */
 public data class ImageSize(val width: Int, val height: Int)
+
+public enum class EncodedImageType { JPEG, PNG }
+
+/** Hasil encode di memori. */
+public class EncodedImage(public val bytes: ByteArray, public val width: Int, public val height: Int)
 
 /**
  * Baca/tulis file gambar (SPEC §7.4). Semua fungsi blocking dan boleh melempar exception:
@@ -27,6 +33,19 @@ public interface ImageCodec {
 
     /** Tulis [image] sebagai JPEG. */
     public fun encodeJpeg(image: RgbaImage, target: Path, quality: Int)
+
+    /**
+     * Gambar satu halaman untuk export: decode [source], perkecil sampai sisi panjang ≤ [maxLongSide], gambar
+     * watermark dari [watermark] (dipanggil dengan ukuran akhir; `null` = tanpa watermark), lalu encode.
+     * [quality] hanya untuk JPEG. File [source] tidak pernah diubah.
+     */
+    public fun renderForExport(
+        source: Path,
+        maxLongSide: Int,
+        type: EncodedImageType,
+        quality: Int,
+        watermark: (ImageSize) -> WatermarkSpec?,
+    ): EncodedImage
 
     public companion object {
         /** Sisi panjang maksimal gambar proses (`_proc.jpg`). */

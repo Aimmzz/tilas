@@ -41,8 +41,10 @@ import com.aimcode.tilas.core.domain.usecase.folder.FolderNameRules
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.common_scan
 import com.aimcode.tilas.core.i18n.doc_action_delete
+import com.aimcode.tilas.core.i18n.doc_action_export
 import com.aimcode.tilas.core.i18n.doc_action_move
 import com.aimcode.tilas.core.i18n.doc_action_rename
+import com.aimcode.tilas.core.i18n.doc_action_share
 import com.aimcode.tilas.core.i18n.doc_delete_message
 import com.aimcode.tilas.core.i18n.doc_delete_title
 import com.aimcode.tilas.core.i18n.doc_move_title
@@ -253,6 +255,8 @@ private fun HomeOverlays(state: HomeUiState, onAction: (HomeAction) -> Unit) {
             onDismissRequest = { onAction(HomeAction.DismissSheet) },
             title = sheet.document.title,
         ) {
+            TilasActionRow(TilasIcons.Share, stringResource(Res.string.doc_action_share), { onAction(HomeAction.ShareDocument) })
+            TilasActionRow(TilasIcons.Download, stringResource(Res.string.doc_action_export), { onAction(HomeAction.ExportDocument) })
             TilasActionRow(TilasIcons.Edit, stringResource(Res.string.doc_action_rename), { onAction(HomeAction.StartRename) })
             TilasActionRow(TilasIcons.FolderMove, stringResource(Res.string.doc_action_move), { onAction(HomeAction.StartMove) })
             TilasActionRow(

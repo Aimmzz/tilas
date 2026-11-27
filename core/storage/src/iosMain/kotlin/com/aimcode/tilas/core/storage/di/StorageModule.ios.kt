@@ -2,8 +2,10 @@ package com.aimcode.tilas.core.storage.di
 
 import com.aimcode.tilas.core.storage.FreeSpaceProvider
 import com.aimcode.tilas.core.storage.ImageCodec
+import com.aimcode.tilas.core.storage.IosExportGateway
 import com.aimcode.tilas.core.storage.IosImageCodec
 import com.aimcode.tilas.core.storage.StoragePaths
+import com.aimcode.tilas.core.storage.export.ExportGateway
 import kotlinx.cinterop.ExperimentalForeignApi
 import okio.Path.Companion.toPath
 import org.koin.core.module.Module
@@ -25,6 +27,7 @@ internal actual val storagePlatformModule: Module = module {
     }
     single<FreeSpaceProvider> { FreeSpaceProvider { path -> freeBytes(path.toString()) } }
     single<ImageCodec> { IosImageCodec() }
+    single<ExportGateway> { IosExportGateway() }
 }
 
 @OptIn(ExperimentalForeignApi::class)

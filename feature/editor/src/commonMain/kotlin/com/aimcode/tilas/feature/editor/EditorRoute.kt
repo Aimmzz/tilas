@@ -23,6 +23,7 @@ import org.koin.core.parameter.parametersOf
 /**
  * @param onAddPages buka scanner untuk menambah halaman ke dokumen (dihubungkan ke alur scan di `shared`).
  * @param onRescanPage buka scanner untuk mengganti satu halaman.
+ * @param onExport buka sheet "Simpan & bagikan" (dihubungkan ke alur export di `shared`).
  */
 @Composable
 fun EditorRoute(
@@ -31,12 +32,14 @@ fun EditorRoute(
     onBack: () -> Unit,
     onAddPages: (documentId: String) -> Unit,
     onRescanPage: (documentId: String, pageId: String) -> Unit,
+    onExport: (documentId: String) -> Unit,
     viewModel: EditorViewModel = koinViewModel(key = "editor_$documentId") { parametersOf(documentId, startPage) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val back by rememberUpdatedState(onBack)
     val addPages by rememberUpdatedState(onAddPages)
     val rescan by rememberUpdatedState(onRescanPage)
+    val export by rememberUpdatedState(onExport)
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -44,6 +47,7 @@ fun EditorRoute(
                 EditorEffect.NavigateBack -> back()
                 is EditorEffect.RequestAddPages -> addPages(effect.documentId)
                 is EditorEffect.RequestRescan -> rescan(effect.documentId, effect.pageId)
+                is EditorEffect.RequestExport -> export(effect.documentId)
                 EditorEffect.ShowError -> snackbarHostState.showSnackbar(getString(Res.string.editor_error))
             }
         }

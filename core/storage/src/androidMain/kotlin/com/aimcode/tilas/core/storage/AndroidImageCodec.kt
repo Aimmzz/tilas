@@ -6,11 +6,19 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
+import com.aimcode.tilas.core.storage.export.WatermarkFont
+import com.aimcode.tilas.core.storage.export.WatermarkSpec
 import okio.Path
+import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.io.IOException
 
-internal class AndroidImageCodec(private val context: Context) : ImageCodec {
+internal class AndroidImageCodec(
+    private val context: Context,
+    watermarkFont: WatermarkFont = WatermarkFont(null),
+) : ImageCodec {
+
+    private val watermarkPainter by lazy { AndroidWatermarkPainter(context, watermarkFont) }
 
     override fun copyFromUri(uri: String, target: Path) {
         val input = context.contentResolver.openInputStream(Uri.parse(uri)) ?: throw IOException("Cannot open $uri")
@@ -47,6 +55,35 @@ internal class AndroidImageCodec(private val context: Context) : ImageCodec {
         val bitmap = Bitmap.createBitmap(image.pixels, image.width, image.height, Bitmap.Config.ARGB_8888)
         try {
             writeJpeg(bitmap, target, quality)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    override fun renderForExport(
+        source: Path,
+        maxLongSide: Int,
+        type: EncodedImageType,
+        quality: Int,
+        watermark: (ImageSize) -> WatermarkSpec?,
+    ): EncodedImage {
+        var bitmap = decodeBitmap(source, maxLongSide)
+        try {
+            val spec = watermark(ImageSize(bitmap.width, bitmap.height))
+            if (spec != null) {
+                if (!bitmap.isMutable) {
+                    val mutable = bitmap.copy(Bitmap.Config.ARGB_8888, true) ?: throw IOException("Cannot copy $source")
+                    bitmap.recycle()
+                    bitmap = mutable
+                }
+                watermarkPainter.draw(bitmap, spec)
+            }
+            val format = if (type == EncodedImageType.PNG) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+            val bytes = ByteArrayOutputStream().use { stream ->
+                if (!bitmap.compress(format, quality, stream)) throw IOException("Cannot encode $source")
+                stream.toByteArray()
+            }
+            return EncodedImage(bytes, bitmap.width, bitmap.height)
         } finally {
             bitmap.recycle()
         }

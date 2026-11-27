@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Hanya untuk simpan gambar ke galeri di Android 8–9 (SPEC §13). -->
+    <!-- Hanya untuk simpan PDF dan gambar ke Download/Pictures di Android 8–9 (SPEC §7.5, §13). -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
@@ -39,6 +39,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Bagikan hasil export: hanya folder cacheDir/exports yang dibuka, izin baca per-intent (SPEC §7.5). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- Bahasa per-app di API < 33: AppCompat menyimpan pilihan bahasa sendiri (SPEC §8). -->
         <service

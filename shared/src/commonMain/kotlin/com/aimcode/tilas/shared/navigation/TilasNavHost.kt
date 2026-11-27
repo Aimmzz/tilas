@@ -29,6 +29,8 @@ import com.aimcode.tilas.core.i18n.nav_settings
 import com.aimcode.tilas.core.model.DocumentType
 import com.aimcode.tilas.feature.documents.folders.FoldersRoute as FoldersRouteScreen
 import com.aimcode.tilas.feature.editor.EditorRoute as EditorRouteScreen
+import com.aimcode.tilas.feature.export.ExportFlowHost
+import com.aimcode.tilas.feature.export.rememberExportFlowState
 import com.aimcode.tilas.feature.scan.ScanFlowHost
 import com.aimcode.tilas.feature.scan.card.CardResultRoute as CardResultRouteScreen
 import com.aimcode.tilas.feature.scan.rememberScanFlowState
@@ -55,6 +57,8 @@ internal fun TilasNavHost(
     var folderRequest by rememberSaveable { mutableStateOf<String?>(null) }
     // Alur scan hidup di atas NavHost: sheet tetap ada saat tab berganti, hasilnya membuka Editor atau Hasil kartu.
     val scanFlow = rememberScanFlowState()
+    // Alur export juga di atas NavHost: dibuka dari Editor dan menu dokumen Beranda.
+    val exportFlow = rememberExportFlowState()
     val topLevel = destination == null || TopLevel.entries.any { destination.isOn(it) }
 
     Scaffold(
@@ -81,6 +85,8 @@ internal fun TilasNavHost(
                     onOpenSettings = { navController.navigateTopLevel(TopLevel.SETTINGS) },
                     onScan = scanFlow::open,
                     onOpenDocument = { id, type -> navController.openDocument(id, type) },
+                    onShareDocument = exportFlow::share,
+                    onExportDocument = exportFlow::open,
                     folderRequest = folderRequest,
                     onFolderRequestHandled = { folderRequest = null },
                 )
@@ -103,6 +109,7 @@ internal fun TilasNavHost(
                     onBack = { navController.popBackStack() },
                     onAddPages = scanFlow::addPages,
                     onRescanPage = scanFlow::rescanPage,
+                    onExport = exportFlow::open,
                 )
             }
             composable<CardResultRoute> { entry ->
@@ -114,6 +121,7 @@ internal fun TilasNavHost(
         }
     }
     ScanFlowHost(state = scanFlow, onDocumentCreated = { id, type -> navController.openDocument(id, type) })
+    ExportFlowHost(state = exportFlow)
 }
 
 /** Dokumen & gambar ke Editor, kartu ke Hasil kartu (SPEC §10). */

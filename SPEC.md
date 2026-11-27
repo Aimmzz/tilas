@@ -81,7 +81,7 @@ tilas/
 │   ├── domain/                 # interface repository + use case
 │   ├── database/               # Room KMP: entity, DAO, TilasDatabase, builder expect/actual
 │   ├── datastore/              # SettingsDataSource (DataStore) expect/actual path
-│   ├── storage/                # FileStore, ImageCodec (expect/actual), ImageFilters (common), PdfWriter (expect/actual), GallerySaver, ShareLauncher
+│   ├── storage/                # FileStore, ImageCodec (expect/actual), ImageFilters (common), PdfWriter (common), ExportGateway (expect/actual: simpan, bagikan, buka)
 │   ├── scanner/                # DocumentScanner API (common) + ML Kit (android) + VisionKit (ios)
 │   ├── data/                   # implementasi repository (gabung database + storage + datastore)
 │   ├── i18n/                   # composeResources strings (en, id) + LocaleController expect/actual
@@ -275,7 +275,7 @@ Pemrosesan gambar:
 - `ImageFilters` (commonMain, Kotlin murni, wajib unit test):
   - ORIGINAL: tanpa perubahan
   - GRAYSCALE: luminance `0.299R + 0.587G + 0.114B`
-  - BLACK_WHITE: grayscale → adaptive threshold (mean blok 31×31 via integral image, offset C=10)
+  - BLACK_WHITE: grayscale → adaptive threshold (mean blok persegi, sisi = sisi pendek gambar / 16 dibatasi 31..127 px, offset C=10) + ambang gelap absolut (luminans < 80 selalu hitam)
   - SHARP: kontras +25%, saturasi +30%, white-balance sederhana (stretch histogram per kanal 1%–99%)
 - Rotasi & crop/perspektif: transformasi di commonMain (bilinear sampling). Android boleh memakai `Matrix.setPolyToPoly` di actual demi kecepatan.
 - Proses satu halaman sekaligus di `Dispatchers.Default`. Tampilkan progress kalau lebih dari 300 ms.
@@ -312,13 +312,14 @@ Estimasi ukuran = encode halaman pertama dengan preset tersebut × jumlah halama
 Watermark:
 - **Hanya digambar saat export.** File `_orig`/`_proc` tidak pernah diberi watermark.
 - Warna `#141B3D` dengan opacity pilihan. Font Plus Jakarta Sans Bold. Diagonal −30°.
-- DIAGONAL_CENTER: satu teks di tengah, ukuran ≈ 6% lebar halaman. TILED: grid teks berulang tiap ±180 pt.
+- DIAGONAL_CENTER: satu teks di tengah, ukuran ≈ 6% lebar halaman (diperkecil kalau teks lebih panjang dari 85% diagonal). TILED: grid teks berulang tiap ±180 pt, ukuran ≈ 3,5% lebar halaman.
+- Untuk JPG/PNG, ukuran dihitung seolah lebar gambar = 595 pt (lebar A4).
 - Berlaku sama untuk PDF dan JPG/PNG.
 
 Output:
-- **PDF**: Android memakai `android.graphics.pdf.PdfDocument` (bawaan, tanpa native lib tambahan); iOS memakai `UIGraphicsPDFRenderer`.
+- **PDF**: `PdfWriter` sendiri di `commonMain` (Kotlin murni, tanpa native lib): tiap halaman satu gambar JPEG yang disematkan apa adanya (`DCTDecode`), ditulis streaming ke file. Watermark digambar ke piksel gambar sebelum di-encode. Alasan: `PdfDocument` Android menyimpan ulang gambar tanpa kompresi JPEG sehingga file ±10× lebih besar (diukur di perangkat), dan preset "Kecil" jadi tidak berarti.
 - **JPG/PNG multi-halaman**: satu file per halaman (`Nama (1).jpg`, `Nama (2).jpg`).
-- **Simpan**: PDF ke `Download/Tilas` via `MediaStore.Downloads` + `RELATIVE_PATH` (API 29+), atau SAF `ActivityResultContracts.CreateDocument("application/pdf")` (API 26–28). Gambar ke `Pictures/Tilas` via MediaStore (API 29+). API 26–28 memakai `WRITE_EXTERNAL_STORAGE` dengan `maxSdkVersion="28"`.
+- **Simpan**: PDF ke `Download/Tilas` via `MediaStore.Downloads`, gambar ke `Pictures/Tilas` via `MediaStore.Images`, keduanya dengan `RELATIVE_PATH` + `IS_PENDING` (API 29+). API 26–28: minta `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion="28"`) saat menyimpan, tulis ke folder publik yang sama, lalu `MediaScannerConnection`. Nama bentrok diberi akhiran ` (1)`, ` (2)`.
 - **Bagikan**: tulis ke `cacheDir/exports`, bagikan via `FileProvider` + `Intent.ACTION_SEND` / `ACTION_SEND_MULTIPLE`.
 - Setelah berhasil: snackbar "Tersimpan di Download/Tilas" + aksi "Buka".
 
@@ -416,7 +417,7 @@ class AllFreeFeatureGate : FeatureGate { /* selalu true */ }
 | Izin | Alasan |
 |---|---|
 | *(tidak ada CAMERA)* | Kamera ditangani ML Kit/Play services |
-| `WRITE_EXTERNAL_STORAGE` `maxSdkVersion=28` | Simpan gambar ke galeri di Android 8–9 |
+| `WRITE_EXTERNAL_STORAGE` `maxSdkVersion=28` | Simpan PDF dan gambar ke `Download`/`Pictures` di Android 8–9 |
 | *(tidak ada INTERNET)* | Prinsip privasi MVP |
 | *(tidak ada ACCESS_NETWORK_STATE)* | Prinsip privasi MVP |
 | *(tidak ada READ_MEDIA_IMAGES)* | Pakai Photo Picker untuk import galeri |

@@ -12,6 +12,7 @@ import com.aimcode.tilas.core.model.Quality
 import com.aimcode.tilas.core.model.SortOrder
 import com.aimcode.tilas.core.model.ThemeMode
 import com.aimcode.tilas.core.model.UserSettings
+import com.aimcode.tilas.core.model.WatermarkOptions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
@@ -34,6 +35,9 @@ internal class DataStoreSettingsRepository(
     override suspend fun setDefaultQuality(quality: Quality) = write { dataSource.setDefaultQuality(quality) }
 
     override suspend fun setSortOrder(order: SortOrder) = write { dataSource.setSortOrder(order) }
+
+    override suspend fun setLastWatermark(options: WatermarkOptions) =
+        write { dataSource.setLastWatermark(options.text, options.opacity, options.style) }
 
     private suspend fun write(block: suspend () -> Unit): Result<Unit, AppError> =
         withContext(dispatchers.io) { runCatchingApp { block() } }

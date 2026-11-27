@@ -43,6 +43,10 @@ sealed interface HomeAction {
 
     data class ShowOptions(val document: Document) : HomeAction
     data object DismissSheet : HomeAction
+    /** Bagikan cepat dengan pengaturan awal (tanpa watermark). */
+    data object ShareDocument : HomeAction
+    /** Buka sheet "Simpan & bagikan". */
+    data object ExportDocument : HomeAction
     data object StartRename : HomeAction
     data class RenameTextChange(val title: String) : HomeAction
     data object StartMove : HomeAction
@@ -65,4 +69,6 @@ sealed interface HomeEffect {
     /** @param folderId filter folder yang aktif, jadi folder tujuan dokumen baru. */
     data class StartScan(val folderId: String?) : HomeEffect
     data class OpenDocument(val documentId: String, val type: DocumentType) : HomeEffect
+    data class ShareDocument(val documentId: String) : HomeEffect
+    data class ExportDocument(val documentId: String) : HomeEffect
 }

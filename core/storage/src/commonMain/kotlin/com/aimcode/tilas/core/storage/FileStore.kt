@@ -2,9 +2,12 @@ package com.aimcode.tilas.core.storage
 
 import com.aimcode.tilas.core.common.AppError
 import com.aimcode.tilas.core.common.Result
+import okio.BufferedSink
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
+import okio.buffer
+import okio.use
 
 /** Folder dasar milik app: `filesDir` (permanen) dan `cacheDir` (boleh dihapus sistem). */
 public data class StoragePaths(val filesDir: Path, val cacheDir: Path)
@@ -58,6 +61,17 @@ public class FileStore(
     }
 
     public fun exists(path: Path): Boolean = fileSystem.exists(path)
+
+    /** Buka [path] untuk ditulis (menimpa), folder induk dibuat kalau belum ada. Pemanggil wajib menutup sink. */
+    public fun openSink(path: Path): BufferedSink {
+        path.parent?.let(fileSystem::createDirectories)
+        return fileSystem.sink(path).buffer()
+    }
+
+    /** Tulis [bytes] ke [path] (menimpa), folder induk dibuat kalau belum ada. */
+    public fun writeBytes(path: Path, bytes: ByteArray) {
+        openSink(path).use { it.write(bytes) }
+    }
 
     /** Hapus satu file. Tidak error kalau sudah tidak ada. */
     public fun delete(path: Path) {

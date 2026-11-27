@@ -40,6 +40,7 @@ import com.aimcode.tilas.core.designsystem.component.TilasProgressDialog
 import com.aimcode.tilas.core.designsystem.component.TilasTextField
 import com.aimcode.tilas.core.designsystem.component.TilasToolButton
 import com.aimcode.tilas.core.designsystem.component.TilasTopBar
+import com.aimcode.tilas.core.designsystem.component.TilasCompactButton
 import com.aimcode.tilas.core.designsystem.component.canvasGrid
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
@@ -91,6 +92,14 @@ fun EditorScreen(state: EditorUiState, onAction: (EditorAction) -> Unit, modifie
             showDivider = true,
             navigationIcon = {
                 TilasIconButton(TilasIcons.Back, stringResource(Res.string.common_back), { onAction(EditorAction.Back) })
+            },
+            actions = {
+                TilasCompactButton(
+                    text = stringResource(Res.string.common_save),
+                    onClick = { onAction(EditorAction.Export) },
+                    icon = TilasIcons.Download,
+                    enabled = state.canExport,
+                )
             },
         )
         val page = state.currentPage

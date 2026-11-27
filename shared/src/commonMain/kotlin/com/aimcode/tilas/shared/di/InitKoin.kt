@@ -2,11 +2,14 @@ package com.aimcode.tilas.shared.di
 
 import com.aimcode.tilas.core.billing.di.billingModule
 import com.aimcode.tilas.core.data.di.dataModule
+import com.aimcode.tilas.core.data.di.watermarkFontModule
+import com.aimcode.tilas.core.designsystem.theme.TilasFonts
 import com.aimcode.tilas.core.domain.di.domainModule
 import com.aimcode.tilas.core.domain.usecase.export.ClearTemporaryExportsUseCase
 import com.aimcode.tilas.core.i18n.di.i18nModule
 import com.aimcode.tilas.feature.documents.di.documentsModule
 import com.aimcode.tilas.feature.editor.di.editorModule
+import com.aimcode.tilas.feature.export.di.exportModule
 import com.aimcode.tilas.feature.scan.di.scanModule
 import com.aimcode.tilas.feature.settings.di.settingsModule
 import com.aimcode.tilas.shared.AppViewModel
@@ -33,12 +36,14 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}): KoinApplication = startKo
     appDeclaration()
     modules(
         dataModule,
+        watermarkFontModule(TilasFonts.watermarkFontUri()),
         domainModule,
         billingModule,
         i18nModule,
         documentsModule,
         scanModule,
         editorModule,
+        exportModule,
         settingsModule,
         sharedModule,
     )
