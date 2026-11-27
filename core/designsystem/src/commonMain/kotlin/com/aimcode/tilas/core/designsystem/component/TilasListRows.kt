@@ -31,6 +31,8 @@ import com.aimcode.tilas.core.designsystem.theme.TilasTheme
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.language_name_english
 import com.aimcode.tilas.core.i18n.language_name_indonesian
+import com.aimcode.tilas.core.i18n.licenses_font_license
+import com.aimcode.tilas.core.i18n.licenses_font_names
 import com.aimcode.tilas.core.i18n.paper_a4
 import com.aimcode.tilas.core.i18n.settings_default_paper
 import com.aimcode.tilas.core.i18n.settings_dynamic_color
@@ -96,11 +98,44 @@ public fun TilasValueRow(
             .heightIn(min = RowMinHeight)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.titleSmall, color = TilasTheme.tokens.ink, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.End)
+        // Label dan nilai masing-masing paling lebar setengah baris: nilai panjang (contoh nama file) turun baris
+        // di kanan, tidak mendesak label (font scale 200%).
+        Text(
+            label,
+            style = MaterialTheme.typography.titleSmall,
+            color = TilasTheme.tokens.ink,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f, fill = false).padding(start = 12.dp),
+        )
+    }
+}
+
+/** Baris teks (judul + keterangan opsional), bisa diketuk kalau [onClick] ada (mis. daftar lisensi). */
+@Composable
+public fun TilasTextRow(
+    label: String,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = RowMinHeight)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RowTexts(label, supportingText, Modifier.weight(1f))
     }
 }
 
@@ -181,6 +216,12 @@ private fun RowsSample() {
         )
         TilasRowDivider()
         TilasValueRow(stringResource(Res.string.settings_default_paper), stringResource(Res.string.paper_a4), onClick = {})
+        TilasRowDivider()
+        TilasTextRow(
+            stringResource(Res.string.licenses_font_names),
+            supportingText = stringResource(Res.string.licenses_font_license),
+            onClick = {},
+        )
         TilasRowDivider()
         TilasSwitchRow(
             stringResource(Res.string.settings_dynamic_color),

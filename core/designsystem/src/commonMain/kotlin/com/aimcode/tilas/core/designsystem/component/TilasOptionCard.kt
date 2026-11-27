@@ -27,6 +27,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.aimcode.tilas.core.designsystem.modifier.hardShadow
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.singleLineAutoSize
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.scan_card_type_label
 import com.aimcode.tilas.core.i18n.scan_importing
@@ -79,7 +80,15 @@ public fun TilasOptionCard(
                 .border(tokens.borderThin, tokens.outlineStrong, MaterialTheme.shapes.medium),
             contentAlignment = Alignment.Center,
         ) {
-            Text(tag, style = MaterialTheme.typography.labelLarge, color = tagContent, maxLines = 1)
+            // Kotak tag berukuran tetap: huruf besar diperkecil seperlunya supaya "PDF"/"JPG" tetap utuh.
+            Text(
+                tag,
+                style = MaterialTheme.typography.labelLarge,
+                color = tagContent,
+                maxLines = 1,
+                autoSize = singleLineAutoSize(MaterialTheme.typography.labelLarge.fontSize),
+                modifier = Modifier.padding(horizontal = 6.dp),
+            )
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = tokens.ink)

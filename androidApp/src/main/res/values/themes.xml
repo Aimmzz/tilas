@@ -2,4 +2,12 @@
 <resources>
     <!-- Tema window saja; tampilan UI sepenuhnya dari TilasTheme (Compose). -->
     <style name="Theme.Tilas" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
+    <!-- Splash (androidx.core:core-splashscreen): ikon app di atas latar Tilas, lalu pindah ke Theme.Tilas. -->
+    <style name="Theme.Tilas.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/tilas_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/tilas_icon_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.Tilas</item>
+    </style>
 </resources>

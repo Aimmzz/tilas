@@ -3,12 +3,12 @@ package com.aimcode.tilas.core.designsystem.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.singleLineAutoSize
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.settings_theme_dark
 import com.aimcode.tilas.core.i18n.settings_theme_light
@@ -77,6 +78,9 @@ public fun TilasSegmented(
                     color = if (selected) selectedContent else tokens.ink,
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center,
+                    // Kata tidak dipatahkan di tengah: huruf besar diperkecil seperlunya agar muat satu baris.
+                    maxLines = 1,
+                    autoSize = singleLineAutoSize(MaterialTheme.typography.labelLarge.fontSize),
                 )
             }
         }

@@ -70,7 +70,12 @@ internal fun PageStrip(
     val latestReorder by rememberUpdatedState(onReorder)
     val slot = with(LocalDensity.current) { (STRIP_THUMB_WIDTH + SLOT_EXTRA).toPx() }
     val listState = rememberLazyListState()
-    LaunchedEffect(currentIndex) { if (draggingId == null && currentIndex in pages.indices) listState.animateScrollToItem(currentIndex) }
+    val reducedMotion = TilasTheme.reducedMotion
+    LaunchedEffect(currentIndex) {
+        if (draggingId == null && currentIndex in pages.indices) {
+            if (reducedMotion) listState.scrollToItem(currentIndex) else listState.animateScrollToItem(currentIndex)
+        }
+    }
 
     Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
         HorizontalDivider(thickness = tokens.borderThin, color = tokens.outlineStrong)
@@ -99,7 +104,7 @@ internal fun PageStrip(
                     modifier = Modifier
                         .zIndex(if (dragging) 1f else 0f)
                         .graphicsLayer { translationX = if (dragging) dragOffset else 0f }
-                        .then(if (dragging) Modifier else Modifier.animateItem())
+                        .then(if (dragging || reducedMotion) Modifier else Modifier.animateItem())
                         .clickable(enabled = enabled, role = Role.Tab) { onSelect(latestPages.indexOfFirst { it.id == page.id }) }
                         .pointerInput(page.id, enabled) {
                             if (!enabled) return@pointerInput

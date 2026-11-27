@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Huruf "T" logo Tilas: putih bergaris ink dengan bayangan keras (gaya DESIGN.md). Di dalam zona aman 66 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bayangan keras, digeser 3 dp ke kanan bawah. -->
+    <path
+        android:fillColor="@color/tilas_icon_ink"
+        android:pathData="M36,36h42v13h-14.5v30h-13v-30h-14.5z" />
+    <path
+        android:fillColor="@color/tilas_icon_letter"
+        android:strokeColor="@color/tilas_icon_ink"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M33,33h42v13h-14.5v30h-13v-30h-14.5z" />
+</vector>

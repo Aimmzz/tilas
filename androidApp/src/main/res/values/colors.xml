@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warna di luar Compose (ikon, splash). Nilai dari DESIGN.md; ikon sama di terang dan gelap. -->
+<resources>
+    <color name="tilas_icon_background">#2E3FA3</color>
+    <color name="tilas_icon_letter">#FFFFFF</color>
+    <color name="tilas_icon_ink">#141B3D</color>
+    <!-- background DESIGN.md -->
+    <color name="tilas_splash_background">#FFF8EC</color>
+</resources>

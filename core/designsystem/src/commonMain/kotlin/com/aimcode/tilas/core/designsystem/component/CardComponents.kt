@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -42,17 +43,21 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.scaledMaxLines
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.card_cvv_tip
 import com.aimcode.tilas.core.i18n.card_privacy_note
@@ -62,8 +67,8 @@ import com.aimcode.tilas.core.i18n.card_side_front
 import com.aimcode.tilas.core.i18n.card_status_done
 import com.aimcode.tilas.core.i18n.card_status_needs_crop
 import com.aimcode.tilas.core.i18n.card_status_skipped
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.hypot
+import org.jetbrains.compose.resources.stringResource
 
 /** Status satu sisi kartu di layar hasil. */
 public enum class CardSideState { Done, NeedsCrop, Missing }
@@ -104,9 +109,9 @@ public fun CardSideStatus(
             Icon(icon, contentDescription = null, tint = badgeContent, modifier = Modifier.size(16.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.titleSmall, color = content, maxLines = scaledMaxLines(), overflow = TextOverflow.Ellipsis)
             if (state != CardSideState.Done) {
-                Text(statusText, style = MaterialTheme.typography.labelSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(statusText, style = MaterialTheme.typography.labelSmall, color = content, maxLines = scaledMaxLines(), overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -220,6 +225,7 @@ public fun CardCropOverlay(
     onMove: (dx: Float, dy: Float) -> Unit,
     onResize: (corner: Int, dx: Float, dy: Float) -> Unit,
     handleDescription: (corner: Int) -> String,
+    frameDescription: String,
     modifier: Modifier = Modifier,
     inset: Dp = CROP_OVERLAY_INSET,
 ) {
@@ -229,7 +235,8 @@ public fun CardCropOverlay(
     val latestMove by rememberUpdatedState(onMove)
     val latestResize by rememberUpdatedState(onResize)
     var active by remember { mutableIntStateOf(NONE) }
-    Box(modifier) {
+    var layerSize by remember { mutableStateOf(IntSize.Zero) }
+    Box(modifier.onSizeChanged { layerSize = it }) {
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -291,7 +298,23 @@ public fun CardCropOverlay(
                 drawCircle(scheme.primary, r, p, style = Stroke(FRAME_HANDLE_STROKE.toPx()))
             }
         }
-        repeat(CORNERS) { i -> Box(Modifier.size(1.dp).semantics { contentDescription = handleDescription(i) }) }
+        // Target pembaca layar: bingkai (geser) dan 4 sudut (ubah ukuran), di posisi sebenarnya.
+        val insetPx = with(LocalDensity.current) { inset.toPx() }
+        val innerWidth = (layerSize.width - 2 * insetPx).coerceAtLeast(1f)
+        val innerHeight = (layerSize.height - 2 * insetPx).coerceAtLeast(1f)
+        fun toLayer(p: Offset) = Offset(insetPx + p.x * innerWidth, insetPx + p.y * innerHeight)
+        CropAccessibilityTarget(
+            area = Rect(toLayer(frame.topLeft), toLayer(frame.bottomRight)),
+            description = frameDescription,
+            onNudge = { dx, dy -> latestMove(dx, dy) },
+        )
+        frame.corners().forEachIndexed { i, corner ->
+            CropAccessibilityTarget(
+                area = Rect(toLayer(corner), 0f),
+                description = handleDescription(i),
+                onNudge = { dx, dy -> latestResize(i, dx, dy) },
+            )
+        }
     }
 }
 
@@ -337,7 +360,7 @@ private fun CardSample() {
         TilasNotice(stringResource(Res.string.card_privacy_note), TilasIcons.Lock)
         TilasNotice(stringResource(Res.string.card_cvv_tip), TilasIcons.Info, emphasized = false)
         Box(Modifier.fillMaxWidth().height(160.dp).canvasGrid(TilasTheme.tokens.canvasGrid)) {
-            CardCropOverlay(Rect(0.15f, 0.2f, 0.85f, 0.75f), { _, _ -> }, { _, _, _ -> }, { "" }, Modifier.fillMaxSize())
+            CardCropOverlay(Rect(0.15f, 0.2f, 0.85f, 0.75f), { _, _ -> }, { _, _, _ -> }, { "" }, "", Modifier.fillMaxSize())
         }
     }
 }

@@ -62,6 +62,8 @@ Gunakan **versi stabil terbaru** saat setup. Kunci semuanya di `gradle/libs.vers
 | Scanner iOS | VisionKit `VNDocumentCameraViewController` (lewat interop UIKit) |
 | Resource & string | Compose Multiplatform Resources (`composeResources`) |
 | Bahasa Android | `androidx.appcompat` (per-app language via `AppCompatDelegate`) |
+| Splash Android | `androidx.core:core-splashscreen` |
+| Daftar lisensi | Plugin Gradle AboutLibraries (`com.mikepenz.aboutlibraries.plugin.android`, `offlineMode`) membuat `R.raw.aboutlibraries` saat build. JSON dibaca sendiri dengan kotlinx-serialization di `core:data` (tanpa library runtime AboutLibraries). |
 | Test | kotlin-test, kotlinx-coroutines-test, Turbine |
 
 **Dilarang**: SDK iklan, Firebase Analytics/Crashlytics, OpenCV (MVP tidak butuh native lib tambahan), Hilt (tidak KMP), library downloadable fonts.
@@ -341,7 +343,8 @@ Output:
 - **Warna dari wallpaper** (dynamic color): default MATI. Hanya tampil di Android 12+. Kalau nyala, pakai `dynamicLightColorScheme`/`dynamicDarkColorScheme`, tapi **token tambahan Tilas (ink, bayangan, highlight) tetap dari palet Tilas**.
 - **Bahasa**: Ikuti bahasa HP (tampilkan bahasa yang sedang aktif) / Bahasa Indonesia / English.
 - **Dokumen**: ukuran kertas default, ukuran file default, contoh format nama file (hanya info).
-- **Tentang**: versi, "Tanpa iklan · watermark sesukamu", lisensi open source (font OFL, library).
+- **Tentang**: versi, "Tanpa iklan · watermark sesukamu", baris "Lisensi open source" yang membuka layar Lisensi.
+- **Layar Lisensi** (`LicensesRoute`, bukan top-level): kartu Font (ketuk → dialog teks OFL lengkap), lalu daftar library (nama, versi, nama lisensi) urut nama; artefak Android dan KMP dengan nama + versi sama digabung. Ketuk library → teks lisensinya dibuka di browser (app tetap tanpa izin `INTERNET`; tanpa browser → snackbar). Data dari `LicenseRepository` (`core:domain`); platform menyediakan `LicenseDataSource` (Android: `R.raw.aboutlibraries`, iOS sementara `null` = hanya font).
 
 ---
 
@@ -373,12 +376,15 @@ Route (`@Serializable`) di `shared`:
 @Serializable data object HomeRoute
 @Serializable data object FoldersRoute
 @Serializable data object SettingsRoute
+@Serializable data object LicensesRoute
 @Serializable data class EditorRoute(val documentId: String, val startPage: Int = 0)
 @Serializable data class CardResultRoute(val documentId: String)
 ```
 - Sheet Pilih mode scan dan sheet Export adalah `ModalBottomSheet` milik layar pemanggil (bukan destinasi), dikendalikan oleh UiState.
 - Alur utama: Home → (FAB) ModeScan sheet → scanner sistem → (Dokumen/Gambar) Editor → Export sheet → Home. (Kartu) → CardResult → Export sheet → Home.
 - Back dari Editor kembali ke Home. Dokumen sudah tersimpan karena auto-save.
+- Pindah layar: fade bawaan Navigation; dengan "kurangi animasi" tanpa transisi.
+- Layar top-level (tanpa top bar) memakai `TilasStatusBarScrim`: isi yang di-scroll tidak tampil di bawah status bar transparan.
 
 ---
 
@@ -435,8 +441,12 @@ class AllFreeFeatureGate : FeatureGate { /* selalu true */ }
 - Kontras teks ≥ 4.5:1 (palet sudah dicek; jangan pakai saffron sebagai warna teks).
 - Dukung font scale 200% tanpa teks terpotong (layout memakai `wrapContentHeight`, bukan tinggi tetap).
 - Cold start ke Home < 1,5 detik di perangkat menengah. Daftar dokumen memakai `LazyColumn` dengan `key`.
-- Hormati "kurangi animasi" (`animation scale = 0` → tanpa animasi stabilo).
-- R8 aktif di release dengan `proguard-android-optimize.txt`.
+- Hormati "kurangi animasi" (`animation scale = 0`): tanpa animasi stabilo, tanpa transisi layar, pager/strip halaman pindah langsung, tanpa animasi urutan item. Baca lewat `TilasTheme.reducedMotion`.
+- Font scale ≥ 150%: judul dan catatan boleh satu baris lebih (`scaledMaxLines()`); label pendek di ruang sempit (segmented, tag, tombol alat/filter) mengecil otomatis sampai 9 sp (`TextAutoSize`), tidak pernah terpotong di tengah kata.
+- Crop dokumen dan kartu bisa dipakai dengan pembaca layar: tiap sudut (dan bingkai kartu) punya target ≥ 48 dp dengan aksi "Geser kiri/kanan/atas/bawah" (2% ukuran gambar per aksi).
+- Ikon app: adaptive (latar primary, huruf "T" putih bergaris ink dengan bayangan keras) + monochrome untuk ikon bertema. Splash `core-splashscreen`: ikon yang sama di atas latar `background` (terang `#FFF8EC`, gelap `#14162B`).
+- R8 aktif di release dengan `proguard-android-optimize.txt` dan resource shrinking.
+- Penandatanganan rilis: `keystore.properties` di root (di-.gitignore, berisi `storeFile`, `storePassword`, `keyAlias`, `keyPassword`), dibuat sendiri oleh pemilik app. Tanpa file itu release memakai debug key (hanya untuk uji lokal, jangan diunggah).
 
 ---
 

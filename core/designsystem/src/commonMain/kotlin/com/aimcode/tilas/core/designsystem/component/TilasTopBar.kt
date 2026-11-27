@@ -1,6 +1,5 @@
 package com.aimcode.tilas.core.designsystem.component
 
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,12 +22,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.scaledMaxLines
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.app_name
 import com.aimcode.tilas.core.i18n.common_back
@@ -71,7 +72,7 @@ public fun TilasTopBar(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     color = tokens.ink,
-                    maxLines = 1,
+                    maxLines = scaledMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (subtitle != null) {

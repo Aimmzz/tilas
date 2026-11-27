@@ -27,6 +27,7 @@ import com.aimcode.tilas.core.designsystem.component.TilasIconButton
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.scaledMaxLines
 import com.aimcode.tilas.core.domain.usecase.folder.FolderNameRules
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.folder_action_color
@@ -118,7 +119,7 @@ private fun FolderCard(folder: Folder, onClick: () -> Unit, onOptions: () -> Uni
                     text = folder.name,
                     style = MaterialTheme.typography.titleSmall,
                     color = TilasTheme.tokens.ink,
-                    maxLines = 1,
+                    maxLines = scaledMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(

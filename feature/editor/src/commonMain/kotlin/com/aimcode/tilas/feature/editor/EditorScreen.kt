@@ -1,8 +1,5 @@
 package com.aimcode.tilas.feature.editor
 
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,9 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.aimcode.tilas.core.designsystem.component.FilterSwatchStyle
 import com.aimcode.tilas.core.designsystem.component.PageIndicatorPill
 import com.aimcode.tilas.core.designsystem.component.PagePreview
+import com.aimcode.tilas.core.designsystem.component.TilasCompactButton
 import com.aimcode.tilas.core.designsystem.component.TilasDialog
 import com.aimcode.tilas.core.designsystem.component.TilasFilterSwatch
 import com.aimcode.tilas.core.designsystem.component.TilasIconButton
@@ -40,7 +41,6 @@ import com.aimcode.tilas.core.designsystem.component.TilasProgressDialog
 import com.aimcode.tilas.core.designsystem.component.TilasTextField
 import com.aimcode.tilas.core.designsystem.component.TilasToolButton
 import com.aimcode.tilas.core.designsystem.component.TilasTopBar
-import com.aimcode.tilas.core.designsystem.component.TilasCompactButton
 import com.aimcode.tilas.core.designsystem.component.canvasGrid
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
@@ -136,8 +136,11 @@ fun EditorScreen(state: EditorUiState, onAction: (EditorAction) -> Unit, modifie
 private fun PagePager(state: EditorUiState, onAction: (EditorAction) -> Unit) {
     val pagerState = rememberPagerState(initialPage = state.currentIndex) { state.pages.size }
     val latestIndex by rememberUpdatedState(state.currentIndex)
+    val reducedMotion = TilasTheme.reducedMotion
     LaunchedEffect(state.currentIndex) {
-        if (pagerState.currentPage != state.currentIndex) pagerState.animateScrollToPage(state.currentIndex)
+        if (pagerState.currentPage != state.currentIndex) {
+            if (reducedMotion) pagerState.scrollToPage(state.currentIndex) else pagerState.animateScrollToPage(state.currentIndex)
+        }
     }
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect { settled ->

@@ -30,7 +30,8 @@ private val sharedModule: Module = module {
 
 /**
  * Merakit semua modul Koin lalu menjalankan tugas start app. Dipanggil sekali per proses dari
- * `TilasApplication` (Android) dan `MainViewController` (iOS). Platform wajib menyediakan `AppInfo` lewat [appDeclaration].
+ * `TilasApplication` (Android) dan `MainViewController` (iOS). Platform wajib menyediakan `AppInfo`
+ * dan `LicenseDataSource` lewat [appDeclaration].
  */
 fun initKoin(appDeclaration: KoinAppDeclaration = {}): KoinApplication = startKoin {
     appDeclaration()

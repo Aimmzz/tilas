@@ -1,5 +1,6 @@
 package com.aimcode.tilas.core.domain.di
 
+import com.aimcode.tilas.core.domain.usecase.about.GetOpenSourceLibrariesUseCase
 import com.aimcode.tilas.core.domain.usecase.card.AutoCropCardPagesUseCase
 import com.aimcode.tilas.core.domain.usecase.card.CropCardSideUseCase
 import com.aimcode.tilas.core.domain.usecase.document.DeleteDocumentUseCase
@@ -51,6 +52,7 @@ public val domainModule: Module = module {
     factoryOf(::SetDefaultPaperUseCase)
     factoryOf(::SetDefaultQualityUseCase)
     factoryOf(::SetSortOrderUseCase)
+    factoryOf(::GetOpenSourceLibrariesUseCase)
 
     factoryOf(::ObserveDocumentsUseCase)
     factoryOf(::ObserveDocumentCountUseCase)

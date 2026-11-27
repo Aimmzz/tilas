@@ -99,6 +99,13 @@
     <string name="settings_section_about">Tentang</string>
     <string name="settings_version">Versi</string>
     <string name="settings_licenses">Lisensi open source</string>
+    <string name="licenses_section_fonts">Font</string>
+    <string name="licenses_section_libraries">Library (%1$d)</string>
+    <string name="licenses_font_names">Bricolage Grotesque, Plus Jakarta Sans, Caveat</string>
+    <string name="licenses_font_license">SIL Open Font License 1.1 · ketuk untuk membaca</string>
+    <string name="licenses_open_hint">Ketuk library untuk membuka lisensinya di browser.</string>
+    <string name="licenses_empty">Daftar library belum tersedia di perangkat ini.</string>
+    <string name="licenses_no_browser">Tidak ada browser untuk membuka lisensi.</string>
     <string name="settings_licenses_fonts">Font: Bricolage Grotesque, Plus Jakarta Sans, Caveat (SIL Open Font License 1.1)</string>
     <string name="settings_tagline">tanpa iklan · watermark sesukamu</string>
 
@@ -182,6 +189,11 @@
     <string name="card_crop_title">Atur potongan</string>
     <string name="card_crop_hint">Geser bingkai atau sudutnya. Bentuknya tetap seperti kartu.</string>
     <string name="card_crop_needed_hint">Tepi kartu tidak terdeteksi pas. Cocokkan bingkai dengan kartu.</string>
+    <string name="card_crop_frame">Bingkai kartu</string>
+    <string name="a11y_move_left">Geser ke kiri</string>
+    <string name="a11y_move_right">Geser ke kanan</string>
+    <string name="a11y_move_up">Geser ke atas</string>
+    <string name="a11y_move_down">Geser ke bawah</string>
     <string name="card_crop_rotate">Putar bingkai</string>
 
     <!-- Editor -->

@@ -20,6 +20,7 @@ import com.aimcode.tilas.core.designsystem.component.TilasCard
 import com.aimcode.tilas.core.designsystem.component.TilasIconButton
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.scaledMaxLines
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.home_doc_meta
 import com.aimcode.tilas.core.i18n.home_document_options
@@ -60,7 +61,7 @@ internal fun DocumentCard(
                     text = document.title,
                     style = MaterialTheme.typography.titleSmall,
                     color = TilasTheme.tokens.ink,
-                    maxLines = 1,
+                    maxLines = scaledMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(

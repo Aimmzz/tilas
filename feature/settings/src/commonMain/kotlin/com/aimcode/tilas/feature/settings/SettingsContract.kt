@@ -18,7 +18,7 @@ data class SettingsUiState(
     val dialog: SettingsDialog? = null,
 )
 
-enum class SettingsDialog { PAPER, QUALITY, LICENSES }
+enum class SettingsDialog { PAPER, QUALITY }
 
 sealed interface SettingsAction {
     data class SelectTheme(val mode: ThemeMode) : SettingsAction

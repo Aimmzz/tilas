@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.scaledMaxLines
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.home_empty_note
 import com.aimcode.tilas.core.i18n.settings_tagline
@@ -20,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val TILT_DEGREES = -3f
 
-/** Catatan tulisan tangan (Caveat, warna `primary`, maks 1 baris). Pakai seperlunya (DESIGN §1). */
+/** Catatan tulisan tangan (Caveat, warna `primary`, maks 1 baris; 2 kalau huruf diperbesar). Pakai seperlunya (DESIGN §1). */
 @Composable
 public fun HandNote(
     text: String,
@@ -32,7 +33,7 @@ public fun HandNote(
         text = text,
         style = TilasTheme.extraTypography.handNote,
         color = MaterialTheme.colorScheme.primary,
-        maxLines = 1,
+        maxLines = scaledMaxLines(),
         overflow = TextOverflow.Ellipsis,
         textAlign = textAlign,
         modifier = if (tilted) modifier.rotate(TILT_DEGREES) else modifier,

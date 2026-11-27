@@ -51,6 +51,7 @@ import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.card_add_back
 import com.aimcode.tilas.core.i18n.card_auto_cropped_note
 import com.aimcode.tilas.core.i18n.card_continue_save
+import com.aimcode.tilas.core.i18n.card_crop_frame
 import com.aimcode.tilas.core.i18n.card_crop_hint
 import com.aimcode.tilas.core.i18n.card_crop_needed_hint
 import com.aimcode.tilas.core.i18n.card_crop_rotate
@@ -235,6 +236,7 @@ private fun CardCropContent(crop: CardCropState, enabled: Boolean, onAction: (Ca
                     onMove = { dx, dy -> if (enabled) onAction(CardResultAction.MoveFrame(dx, dy)) },
                     onResize = { corner, dx, dy -> if (enabled) onAction(CardResultAction.ResizeFrame(corner, dx, dy)) },
                     handleDescription = { handles[it] },
+                    frameDescription = stringResource(Res.string.card_crop_frame),
                     modifier = Modifier.matchParentSize(),
                 )
             }

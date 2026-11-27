@@ -252,16 +252,32 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - iOS: `IosImageCodec.renderCardSheet` masih stub, semua target iOS terkompilasi.
   - Library baru: tidak ada.
   - **Test (host):** total 177 lulus. Baru: `IdCardTest` 8, `CardFrameGeometryTest` 6, `CardResultViewModelTest` 6, auto-crop di `CreateDocumentFromScanUseCaseTest` 3, `ImageTransforms` exact size 1, `PdfWriter` banyak gambar 1, `ExportViewModelTest` kartu 2, scan sisi belakang 1.
+  - **Device test** `AndroidExportRenderTest` 4 lulus di HP fisik (Infinix X6855, Android 16), termasuk `renderCardSheet`: ukuran lembar, kartu tepat 85,6/210 lebar kertas, watermark hanya di dalam kartu. Debug build terpasang; sheet scan mode Kartu tampil benar. Scan kartu sungguhan dan cetak menunggu uji tangan.
   - **Rilis:** `zipalign -c -P 16` lulus, tidak ada `.so` baru (tetap 12 file). Release 7,8 MB.
 
 ## M8 — Polesan & rilis
-- [ ] Aksesibilitas: contentDescription, target 48 dp, font scale 200%, TalkBack di alur utama
-- [ ] Reduced motion
-- [ ] Ikon app (adaptive + monochrome), splash
-- [ ] R8 release diuji, ukuran APK/AAB dicatat
-- [ ] Gate 16 KB final + uji di emulator 16 KB
-- [ ] Halaman lisensi open source
+- [x] Aksesibilitas: contentDescription, target 48 dp, font scale 200%, TalkBack di alur utama
+- [x] Reduced motion
+- [x] Ikon app (adaptive + monochrome), splash
+- [x] R8 release diuji, ukuran APK/AAB dicatat
+- [x] Gate 16 KB final + uji di emulator 16 KB
+- [x] Halaman lisensi open source
 - Catatan:
+  - **Aksesibilitas:** diaudit dengan uiautomator di emulator 16 KB (label kosong dan target < 48 dp) untuk Beranda, Folder, Setelan, Lisensi, Editor, Crop, sheet Export, Hasil kartu, Crop kartu, sheet Scan: 0 masalah.
+    - Pegangan crop dokumen dan kartu sebelumnya tak terjangkau pembaca layar; sekarang `CropAccessibilityTarget` (≥ 48 dp, aksi geser 2%).
+    - Font scale 200%: `scaledMaxLines()`, `TextAutoSize` (min 9 sp) untuk label sempit, `TilasValueRow` dan `TilasRadioCard` menyesuaikan tata letak.
+    - `TilasStatusBarScrim` di layar top-level.
+    - TalkBack sungguhan (suara) **belum** dicoba di HP; aksi kustom memakai API semantics Compose standar.
+  - **Reduced motion:** transisi NavHost, scroll pager Editor dan strip halaman, `animateItem` strip. Durasi fade tetap 700 ms (bawaan Navigation).
+  - **Ikon & splash:** vector adaptive + monochrome di `mipmap-anydpi` (minSdk 26, tanpa PNG). `core-splashscreen` 1.2.0, tema `Theme.Tilas.Starting`.
+  - **Lisensi:** plugin AboutLibraries 15.3.0 (`offlineMode`, hanya saat build). Parser sendiri di `core:data` (kotlinx-serialization), jadi tidak ada library runtime baru. 142 library setelah duplikat Android/KMP digabung. Teks lisensi library tidak ikut (mode offline hanya menyimpan nama + URL), jadi baris membuka URL di browser. Dialog OFL pindah dari Setelan ke layar Lisensi.
+  - **Rilis:** release + AAB terbangun dengan R8 dan resource shrinking; dicoba di emulator 16 KB (alur Setelan → Lisensi, tanpa crash). APK 7,8 MB (7.844.449 byte), AAB 12,2 MB (12.159.754 byte, berisi semua ABI; unduhan per perangkat lebih kecil).
+  - **Keystore rilis:** `keystore.properties` opsional (di-.gitignore). Keystore dan password dibuat sendiri oleh pemilik app; tanpa file itu release masih memakai debug key.
+  - **16 KB:** `zipalign -c -P 16` lulus, `.so` tetap 12 file (sqlite-bundled), emulator `PAGE_SIZE` 16384.
+  - Lint `MissingApplicationIcon` tidak lagi dimatikan.
+  - Debug: `seed_demo` membuat halaman gambar sungguhan (6 dokumen, kartu depan/belakang) untuk uji UI.
+  - Library baru: `androidx.core:core-splashscreen` 1.2.0, plugin `com.mikepenz.aboutlibraries.plugin.android` 15.3.0.
+  - **Test (host):** total 184 lulus. Baru: `AboutLibrariesParserTest` 3, `LicensesViewModelTest` 4.
 
 ## Fase berikutnya (belum dikerjakan)
 - iOS: build & uji di Mac, actual VisionKit, `PdfWriter` iOS, `LocaleController` iOS

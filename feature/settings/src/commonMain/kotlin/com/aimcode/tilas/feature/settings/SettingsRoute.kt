@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aimcode.tilas.core.designsystem.Res as DesignRes
 import com.aimcode.tilas.core.designsystem.theme.isDynamicColorAvailable
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.common_error_generic
@@ -23,6 +22,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SettingsRoute(
     contentPadding: PaddingValues,
+    onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -43,7 +43,7 @@ fun SettingsRoute(
             onAction = viewModel::onAction,
             dynamicColorAvailable = isDynamicColorAvailable,
             contentPadding = contentPadding,
-            loadLicenseText = { DesignRes.readBytes(OFL_PATH).decodeToString() },
+            onOpenLicenses = onOpenLicenses,
         )
         SnackbarHost(
             hostState = snackbarHostState,
@@ -51,5 +51,3 @@ fun SettingsRoute(
         )
     }
 }
-
-private const val OFL_PATH = "files/OFL.txt"

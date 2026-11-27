@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,8 +38,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.aimcode.tilas.core.designsystem.modifier.hardShadow
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
+import com.aimcode.tilas.core.designsystem.theme.LARGE_FONT_SCALE
 import com.aimcode.tilas.core.designsystem.theme.TilasShapeTokens
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.scaledMaxLines
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.export_estimate
 import com.aimcode.tilas.core.i18n.export_quality_medium
@@ -77,9 +80,20 @@ public fun TilasRadioCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioDot(selected)
-        Text(label, style = MaterialTheme.typography.titleSmall, color = tokens.ink, modifier = Modifier.weight(1f))
-        if (trailingText != null) {
-            Text(trailingText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Huruf besar: keterangan kanan pindah ke bawah label supaya label tidak terpatah di tengah kata.
+        val stacked = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+        if (stacked) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleSmall, color = tokens.ink)
+                if (trailingText != null) {
+                    Text(trailingText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        } else {
+            Text(label, style = MaterialTheme.typography.titleSmall, color = tokens.ink, modifier = Modifier.weight(1f))
+            if (trailingText != null) {
+                Text(trailingText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -121,7 +135,7 @@ public fun TilasToggleCard(
                     supportingText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = scaledMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                 )
             }

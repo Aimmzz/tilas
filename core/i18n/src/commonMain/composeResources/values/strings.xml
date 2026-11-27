@@ -102,6 +102,13 @@
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_licenses">Open source licenses</string>
+    <string name="licenses_section_fonts">Fonts</string>
+    <string name="licenses_section_libraries">Libraries (%1$d)</string>
+    <string name="licenses_font_names">Bricolage Grotesque, Plus Jakarta Sans, Caveat</string>
+    <string name="licenses_font_license">SIL Open Font License 1.1 · tap to read</string>
+    <string name="licenses_open_hint">Tap a library to open its license in your browser.</string>
+    <string name="licenses_empty">The library list isn’t available on this device yet.</string>
+    <string name="licenses_no_browser">No browser found to open the license.</string>
     <string name="settings_licenses_fonts">Fonts: Bricolage Grotesque, Plus Jakarta Sans, Caveat (SIL Open Font License 1.1)</string>
     <string name="settings_tagline">no ads · watermark your way</string>
 
@@ -185,6 +192,11 @@
     <string name="card_crop_title">Adjust crop</string>
     <string name="card_crop_hint">Drag the frame or its corners. It always keeps the card shape.</string>
     <string name="card_crop_needed_hint">The card edges weren’t detected precisely. Fit the frame to the card.</string>
+    <string name="card_crop_frame">Card frame</string>
+    <string name="a11y_move_left">Move left</string>
+    <string name="a11y_move_right">Move right</string>
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_move_down">Move down</string>
     <string name="card_crop_rotate">Rotate frame</string>
 
     <!-- Editor -->

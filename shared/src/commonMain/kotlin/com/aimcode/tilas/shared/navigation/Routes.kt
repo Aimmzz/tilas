@@ -14,6 +14,9 @@ data object FoldersRoute
 data object SettingsRoute
 
 @Serializable
+data object LicensesRoute
+
+@Serializable
 data class EditorRoute(val documentId: String, val startPage: Int = 0)
 
 @Serializable

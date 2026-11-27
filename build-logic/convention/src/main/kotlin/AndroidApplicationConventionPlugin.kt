@@ -52,8 +52,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             lint {
                 // targetSdk sengaja = level yang diwajibkan Play (SPEC §2), bukan level tertinggi.
                 disable += "OldTargetApi"
-                // Ikon app (adaptive + monochrome) dikerjakan di M8.
-                disable += "MissingApplicationIcon"
             }
         }
 

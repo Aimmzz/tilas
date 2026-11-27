@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -43,12 +44,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.aimcode.tilas.core.designsystem.icon.TilasIcons
@@ -56,6 +60,7 @@ import com.aimcode.tilas.core.designsystem.modifier.hardShadow
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasLightTokens
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.designsystem.theme.singleLineAutoSize
 import com.aimcode.tilas.core.i18n.Res
 import com.aimcode.tilas.core.i18n.editor_add_page
 import com.aimcode.tilas.core.i18n.editor_filter_black_white
@@ -107,6 +112,7 @@ public fun TilasToolButton(
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold),
             color = content.copy(alpha = alpha),
             maxLines = 1,
+            autoSize = singleLineAutoSize(MaterialTheme.typography.labelSmall.fontSize),
         )
     }
 }
@@ -149,6 +155,7 @@ public fun TilasFilterSwatch(
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold),
             color = tokens.ink,
             maxLines = 1,
+            autoSize = singleLineAutoSize(MaterialTheme.typography.labelSmall.fontSize),
         )
     }
 }
@@ -301,7 +308,8 @@ public fun CropOverlay(
     val latestCorners by rememberUpdatedState(corners)
     val latestChange by rememberUpdatedState(onCornerChange)
     var active by remember { mutableIntStateOf(-1) }
-    Box(modifier) {
+    var layerSize by remember { mutableStateOf(IntSize.Zero) }
+    Box(modifier.onSizeChanged { layerSize = it }) {
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -359,9 +367,20 @@ public fun CropOverlay(
                 drawCircle(scheme.primary, r, p, style = Stroke(HANDLE_STROKE.toPx()))
             }
         }
-        // Pegangan tak terlihat untuk pembaca layar.
-        corners.forEachIndexed { i, _ ->
-            Box(Modifier.size(1.dp).semantics { contentDescription = handleDescription(i) })
+        // Pegangan untuk pembaca layar: di posisi sudut, bisa digeser lewat aksi aksesibilitas.
+        val insetPx = with(LocalDensity.current) { inset.toPx() }
+        val innerWidth = (layerSize.width - 2 * insetPx).coerceAtLeast(1f)
+        val innerHeight = (layerSize.height - 2 * insetPx).coerceAtLeast(1f)
+        corners.forEachIndexed { i, c ->
+            val center = Offset(insetPx + c.x * innerWidth, insetPx + c.y * innerHeight)
+            CropAccessibilityTarget(
+                area = Rect(center, 0f),
+                description = handleDescription(i),
+                onNudge = { dx, dy ->
+                    val current = latestCorners[i]
+                    latestChange(i, Offset((current.x + dx).coerceIn(0f, 1f), (current.y + dy).coerceIn(0f, 1f)))
+                },
+            )
         }
     }
 }

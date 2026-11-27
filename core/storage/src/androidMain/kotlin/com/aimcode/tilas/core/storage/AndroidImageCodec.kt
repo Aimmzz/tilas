@@ -93,7 +93,6 @@ internal class AndroidImageCodec(
         }
     }
 
-    /** Decode dengan `inSampleSize` (hemat memori), lalu skala tepat + rotasi EXIF dalam satu langkah. */
     override fun renderCardSheet(
         sheet: ImageSize,
         cards: List<SheetCard>,
@@ -131,6 +130,7 @@ internal class AndroidImageCodec(
         }
     }
 
+    /** Decode dengan `inSampleSize` (hemat memori), lalu skala tepat + rotasi EXIF dalam satu langkah. */
     private fun decodeBitmap(source: Path, maxLongSide: Int): Bitmap {
         val raw = decodeBounds(source)
         val options = BitmapFactory.Options().apply {

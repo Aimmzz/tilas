@@ -5,18 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,7 +27,6 @@ import com.aimcode.tilas.core.designsystem.component.TilasValueRow
 import com.aimcode.tilas.core.designsystem.preview.TilasPreview
 import com.aimcode.tilas.core.designsystem.theme.TilasTheme
 import com.aimcode.tilas.core.i18n.Res
-import com.aimcode.tilas.core.i18n.common_close
 import com.aimcode.tilas.core.i18n.common_cancel
 import com.aimcode.tilas.core.i18n.labelRes
 import com.aimcode.tilas.core.i18n.language_name_english
@@ -51,7 +44,6 @@ import com.aimcode.tilas.core.i18n.settings_language_english_sub
 import com.aimcode.tilas.core.i18n.settings_language_indonesian_sub
 import com.aimcode.tilas.core.i18n.settings_language_system
 import com.aimcode.tilas.core.i18n.settings_licenses
-import com.aimcode.tilas.core.i18n.settings_licenses_fonts
 import com.aimcode.tilas.core.i18n.settings_section_about
 import com.aimcode.tilas.core.i18n.settings_section_documents
 import com.aimcode.tilas.core.i18n.settings_section_language
@@ -78,7 +70,7 @@ fun SettingsScreen(
     dynamicColorAvailable: Boolean,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    loadLicenseText: suspend () -> String = { "" },
+    onOpenLicenses: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -96,7 +88,7 @@ fun SettingsScreen(
         ThemeCard(state, onAction, dynamicColorAvailable)
         LanguageCard(state, onAction)
         DocumentsCard(state, onAction)
-        AboutCard(state, onAction)
+        AboutCard(state, onOpenLicenses)
         HandNote(
             text = stringResource(Res.string.settings_tagline),
             textAlign = TextAlign.Center,
@@ -119,10 +111,6 @@ fun SettingsScreen(
             selected = state.defaultQuality,
             label = { if (it == Quality.MEDIUM) Res.string.quality_medium_recommended else it.labelRes },
             onSelect = { onAction(SettingsAction.SelectQuality(it)) },
-            onDismiss = { onAction(SettingsAction.DismissDialog) },
-        )
-        SettingsDialog.LICENSES -> LicensesDialog(
-            loadText = loadLicenseText,
             onDismiss = { onAction(SettingsAction.DismissDialog) },
         )
         null -> Unit
@@ -210,7 +198,7 @@ private fun DocumentsCard(state: SettingsUiState, onAction: (SettingsAction) -> 
 }
 
 @Composable
-private fun AboutCard(state: SettingsUiState, onAction: (SettingsAction) -> Unit) {
+private fun AboutCard(state: SettingsUiState, onOpenLicenses: () -> Unit) {
     TilasCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
         SectionLabel(stringResource(Res.string.settings_section_about), Modifier.padding(top = 6.dp, bottom = 2.dp))
         TilasValueRow(label = stringResource(Res.string.settings_version), value = state.appVersion)
@@ -218,7 +206,7 @@ private fun AboutCard(state: SettingsUiState, onAction: (SettingsAction) -> Unit
         TilasValueRow(
             label = stringResource(Res.string.settings_licenses),
             value = "",
-            onClick = { onAction(SettingsAction.ShowDialog(SettingsDialog.LICENSES)) },
+            onClick = onOpenLicenses,
         )
     }
 }
@@ -241,28 +229,6 @@ private fun <T> ChoiceDialog(
                 onClick = { onSelect(option) },
             )
         }
-    }
-}
-
-@Composable
-private fun LicensesDialog(loadText: suspend () -> String, onDismiss: () -> Unit) {
-    var text by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { text = loadText() }
-    TilasDialog(
-        title = stringResource(Res.string.settings_licenses),
-        onDismissRequest = onDismiss,
-        dismissText = stringResource(Res.string.common_close),
-    ) {
-        Text(stringResource(Res.string.settings_licenses_fonts), style = MaterialTheme.typography.titleSmall)
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .padding(top = 8.dp)
-                .heightIn(max = 320.dp)
-                .verticalScroll(rememberScrollState()),
-        )
     }
 }
 
