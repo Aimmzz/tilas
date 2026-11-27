@@ -2,4 +2,74 @@
 <!-- Bahasa Indonesia. Setiap kunci wajib juga ada di values/strings.xml. -->
 <resources>
     <string name="app_name">Tilas</string>
+
+    <!-- Umum -->
+    <string name="common_back">Kembali</string>
+    <string name="common_cancel">Batal</string>
+    <string name="common_close">Tutup</string>
+    <string name="common_ok">OK</string>
+    <string name="common_more_options">Opsi lainnya</string>
+    <string name="common_search">Cari</string>
+    <string name="common_scan">Scan</string>
+    <string name="common_save">Simpan</string>
+    <string name="common_error_generic">Terjadi kesalahan. Coba lagi.</string>
+
+    <!-- Navigasi bawah -->
+    <string name="nav_documents">Dokumen</string>
+    <string name="nav_folders">Folder</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Beranda (placeholder sampai M3) -->
+    <string name="home_title">Dokumen kamu</string>
+    <string name="home_title_highlight">Dokumen</string>
+    <string name="home_subtitle_local">Tersimpan di HP ini</string>
+    <string name="home_empty_title">Masih kosong</string>
+    <string name="home_empty_note">Belum ada dokumen. Yuk scan yang pertama!</string>
+    <string name="home_search_placeholder">Cari judul atau folder</string>
+
+    <!-- Folder (placeholder sampai M3) -->
+    <string name="folders_title">Folder</string>
+    <string name="folders_empty_title">Belum ada folder</string>
+    <string name="folders_empty_note">Kelompokkan hasil scan di sini</string>
+
+    <!-- Pengaturan -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_section_theme">Tema</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Terang</string>
+    <string name="settings_theme_dark">Gelap</string>
+    <string name="settings_dynamic_color">Warna dari wallpaper</string>
+    <string name="settings_dynamic_color_off">Mati: pakai warna khas Tilas</string>
+    <string name="settings_dynamic_color_on">Nyala: pakai warna wallpaper kamu</string>
+    <string name="settings_section_language">Bahasa</string>
+    <string name="settings_language_system">Ikuti bahasa HP</string>
+    <string name="settings_language_current">Saat ini: %1$s</string>
+    <string name="settings_language_indonesian_sub">Indonesia</string>
+    <string name="settings_language_english_sub">Inggris</string>
+    <string name="settings_section_documents">Dokumen</string>
+    <string name="settings_default_paper">Ukuran kertas</string>
+    <string name="settings_default_quality">Ukuran file</string>
+    <string name="settings_filename">Nama file</string>
+    <string name="settings_filename_example">Scan 26 Nov 2026 16.33</string>
+    <string name="settings_section_about">Tentang</string>
+    <string name="settings_version">Versi</string>
+    <string name="settings_licenses">Lisensi open source</string>
+    <string name="settings_licenses_fonts">Font: Bricolage Grotesque, Plus Jakarta Sans, Caveat (SIL Open Font License 1.1)</string>
+    <string name="settings_tagline">tanpa iklan · watermark sesukamu</string>
+
+    <!-- Nama bahasa: selalu ditulis dalam bahasanya sendiri -->
+    <string name="language_name_indonesian">Bahasa Indonesia</string>
+    <string name="language_name_english">English</string>
+
+    <!-- Ukuran kertas -->
+    <string name="paper_a4">A4</string>
+    <string name="paper_f4">F4 / Folio</string>
+    <string name="paper_letter">Letter</string>
+    <string name="paper_fit_image">Ikuti gambar</string>
+
+    <!-- Preset kualitas -->
+    <string name="quality_small">Kecil</string>
+    <string name="quality_medium">Sedang</string>
+    <string name="quality_medium_recommended">Sedang (disarankan)</string>
+    <string name="quality_original">Asli</string>
 </resources>

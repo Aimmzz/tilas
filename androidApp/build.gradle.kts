@@ -11,6 +11,15 @@ android {
         versionName = "0.1.0"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    androidResources {
+        // Daftar bahasa untuk Setelan bahasa per-app Android 13+ (en + id).
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         release {
             // Sementara: release ditandatangani dengan debug key agar gate 16 KB bisa dijalankan lokal.
@@ -22,6 +31,7 @@ android {
 
 dependencies {
     implementation(projects.shared)
+    implementation(projects.core.common)
     implementation(libs.compose.runtime)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

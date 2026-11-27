@@ -12,9 +12,12 @@ compose.resources {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.model)
+            api(projects.core.model)
             implementation(projects.core.i18n)
             implementation(libs.coil.compose)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.core)
         }
     }
 }

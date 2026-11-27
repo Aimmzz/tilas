@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ada supaya generateLocaleConfig mendeteksi bahasa Indonesia (Setelan bahasa per-app Android 13+). -->
+<resources>
+    <string name="app_name">Tilas</string>
+</resources>

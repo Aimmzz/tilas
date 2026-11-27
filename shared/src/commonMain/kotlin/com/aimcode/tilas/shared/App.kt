@@ -1,31 +1,34 @@
 package com.aimcode.tilas.shared
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import com.aimcode.tilas.core.i18n.Res
-import com.aimcode.tilas.core.i18n.app_name
-import org.jetbrains.compose.resources.stringResource
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.aimcode.tilas.core.designsystem.theme.TilasTheme
+import com.aimcode.tilas.core.domain.usecase.settings.ObserveSettingsUseCase
+import com.aimcode.tilas.core.model.UserSettings
+import com.aimcode.tilas.shared.navigation.TilasNavHost
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * Root composable Tilas. Dipanggil dari `MainActivity` (Android) dan `MainViewController` (iOS).
- * M0: hanya placeholder. Tema, NavHost, dan bottom bar datang di M1.
- */
+/** Root composable Tilas. Dipanggil dari `MainActivity` (Android) dan `MainViewController` (iOS). */
 @Composable
 fun App() {
-    MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(Res.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-            }
-        }
+    val viewModel: AppViewModel = koinViewModel()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    // Tunggu setelan pertama terbaca supaya tidak berkedip dari tema default ke tema tersimpan.
+    val current = settings ?: return
+    TilasTheme(themeMode = current.themeMode, dynamicColor = current.dynamicColor) {
+        TilasNavHost()
     }
+}
+
+internal class AppViewModel(observeSettings: ObserveSettingsUseCase) : ViewModel() {
+    val settings: StateFlow<UserSettings?> = observeSettings()
+        .map<UserSettings, UserSettings?> { it }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

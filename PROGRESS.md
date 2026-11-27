@@ -29,15 +29,28 @@ Status: `[ ]` belum · `[~]` sedang · `[x]` selesai
   - `explicitApi()` aktif untuk semua modul `core:*`. Resource class i18n: `com.aimcode.tilas.core.i18n.Res` (public).
 
 ## M1 — Sistem desain, tema, bahasa, pengaturan
-- [ ] Font dibundel (lihat DESIGN §3) + `OFL.txt`
-- [ ] `Color.kt`, `Type.kt`, `Shape.kt`, `TilasTheme`, `LocalTilasTokens`, `HardShadow.kt` sesuai DESIGN
-- [ ] Semua komponen di DESIGN §5 + `@Preview` terang & gelap
-- [ ] `core:i18n`: strings EN (default) + ID, `LocaleController` Android (AppCompat) + stub iOS
-- [ ] `core:datastore` + `SettingsRepository`
-- [ ] `feature:settings`: tema (berlaku langsung), warna dinamis (Android 12+), bahasa, default kertas & ukuran file, tentang
-- [ ] Shell navigasi + bottom bar (Dokumen / Folder / Pengaturan) dengan layar placeholder
+- [x] Font dibundel (lihat DESIGN §3) + `OFL.txt`
+- [x] `Color.kt`, `Type.kt`, `Shape.kt`, `TilasTheme`, `LocalTilasTokens`, `HardShadow.kt` sesuai DESIGN
+- [x] Semua komponen di DESIGN §5 + `@Preview` terang & gelap
+- [x] `core:i18n`: strings EN (default) + ID, `LocaleController` Android (AppCompat) + stub iOS
+- [x] `core:datastore` + `SettingsRepository`
+- [x] `feature:settings`: tema (berlaku langsung), warna dinamis (Android 12+), bahasa, default kertas & ukuran file, tentang
+- [x] Shell navigasi + bottom bar (Dokumen / Folder / Pengaturan) dengan layar placeholder
 - Uji manual: ganti tema & bahasa tanpa crash, setelan bertahan setelah app ditutup, bahasa app muncul di Setelan Android 13+
+  - Hasil (emulator API 36): ganti Gelap + Bahasa Indonesia langsung berlaku tanpa crash ✓; setelah force-stop & buka ulang tetap Gelap + Indonesia ✓; `locale_config` ter-generate (en-US, id) ✓, tapi tampilannya di Setelan sistem belum dicek manual.
 - Catatan:
+  - **Font**: TTF statis dari repo resmi pembuat font (ateliertriay/bricolage, tokotype/PlusJakartaSans, googlefonts/caveat). Bricolage memakai varian default (bukan 12pt/96pt). Lisensi digabung di `core/designsystem/.../composeResources/files/OFL.txt` dan bisa dibuka dari Pengaturan › Lisensi open source.
+  - **Tema**: `TilasTheme(themeMode, dynamicColor)` + objek `TilasTheme.tokens / extraTypography / reducedMotion / isDark`. Tambahan di luar DESIGN: `LocalIsDarkTheme` (dipakai TilasSegmented), `LocalReducedMotion` (expect/actual; Android = skala animasi 0), `TilasShapeTokens` (pill, tombol 14, FAB 18, field 14, sheet atas 28), `FolderColor.colors()`. Warna ikon status/nav bar mengikuti tema app (`ApplySystemBarStyle`).
+  - **Komponen tambahan** di designsystem (butuh untuk Pengaturan): `TilasCompactButton`, `TilasIconButton`, `SectionLabel`, `TilasRadioRow`, `TilasValueRow`, `TilasSwitchRow`, `TilasRowDivider`, ikon garis `TilasIcons` (dari path SVG mockup). Semua punya `@Preview` terang & gelap lewat `TilasPreview(dark)`.
+  - Garis "tulisan" di atas kertas (thumbnail, ilustrasi empty state) selalu memakai ink palet terang karena kertas tetap terang di mode gelap (DESIGN §8).
+  - **Bahasa**: sumber kebenaran = `LocaleController` (AppCompat), karena di Android 13+ bahasa bisa diganti dari Setelan sistem; pilihan juga disimpan ke DataStore `app_language` sesuai SPEC. `AppLocalesMetadataHolderService` + `generateLocaleConfig` + `resources.properties` (`unqualifiedResLocale=en-US`); `androidApp/res/values-id/strings.xml` ada supaya locale config mendeteksi `id`. iOS = stub.
+  - Compose Resources tidak meng-unescape `'` seperti resource Android: tulis apostrof apa adanya di strings.xml.
+  - **DataStore**: `SettingsDataSource` (kunci & default SPEC §6, enum tak dikenal → default, opacity watermark di-clamp 0,10–0,60). Test memakai DataStore in-memory karena rename file DataStore gagal-acak di filesystem Windows saat test host.
+  - **Domain/Data**: `SettingsRepository` + 6 use case (`ObserveSettings`, `SetThemeMode`, `SetDynamicColor`, `SetAppLanguage`, `SetDefaultPaper`, `SetDefaultQuality`), `Result`/`AppError`/`DispatcherProvider`/`AppInfo` di core:common. Koin: `dataModule` (+`datastoreModule`), `domainModule`, `i18nModule`, `settingsModule`, dirakit di `initKoin()`. `core:domain` kini bergantung pada koin-core (Kotlin murni) untuk `domainModule`.
+  - **Pengaturan**: tema (segmented), warna dari wallpaper (hanya Android 12+), bahasa (radio, "Saat ini: …"), kertas & ukuran file (dialog pilihan), contoh nama file (teks statis sampai FileNameFormatter di M2), versi (BuildConfig), lisensi (dialog OFL).
+  - **Shell**: NavHost type-safe (`HomeRoute`, `FoldersRoute`, `SettingsRoute`) + `TilasBottomBar`; Beranda & Folder masih placeholder di `feature:documents` (diganti di M3). `App()` menunggu setelan pertama terbaca supaya tema tidak berkedip.
+  - Test: 13 lolos (`SettingsViewModelTest` 7 dengan Turbine, `SettingsDataSourceTest` 3, `LanguageTagTest` 3). Release R8 6,7 MB, gate 16 KB tetap lolos.
+  - `androidx.core` 1.19.1 ditambahkan ke catalog (WindowCompat, LocaleListCompat).
 
 ## M2 — Data & penyimpanan
 - [ ] Room KMP (entity, DAO, migrasi kosong, schema export) + `BundledSQLiteDriver`
